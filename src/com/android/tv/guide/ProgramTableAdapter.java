@@ -52,6 +52,7 @@ import com.android.tv.R;
 import com.android.tv.TvSingletons;
 import com.android.tv.common.feature.CommonFeatures;
 import com.android.tv.common.util.CommonUtils;
+import com.android.tv.data.ProgramDescriptions;
 import com.android.tv.data.api.Channel;
 import com.android.tv.data.api.Program;
 import com.android.tv.data.api.Program.CriticScore;
@@ -694,7 +695,7 @@ class ProgramTableAdapter extends RecyclerView.Adapter<ProgramTableAdapter.Progr
 
                 if (blockedRating == null) {
                     mBlockView.setVisibility(View.GONE);
-                    updateTextView(mDescriptionView, program.getDescription());
+                    updateTextView(mDescriptionView, ProgramDescriptions.forDisplay(program));
                 } else {
                     mBlockView.setVisibility(View.VISIBLE);
                     updateTextView(mDescriptionView, getBlockedDescription(blockedRating));

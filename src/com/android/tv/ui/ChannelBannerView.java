@@ -50,6 +50,7 @@ import com.android.tv.R;
 import com.android.tv.common.SoftPreconditions;
 import com.android.tv.common.feature.CommonFeatures;
 import com.android.tv.common.singletons.HasSingletons;
+import com.android.tv.data.ProgramDescriptions;
 import com.android.tv.data.ProgramImpl;
 import com.android.tv.data.StreamInfo;
 import com.android.tv.data.api.Channel;
@@ -645,12 +646,13 @@ public class ChannelBannerView extends FrameLayout
             mProgramInfoUpdatePendingByResizing = true;
             mResizeAnimator.cancel();
         } else if (mResizeAnimator == null) {
-            if (mLockType != LOCK_NONE || TextUtils.isEmpty(program.getDescription())) {
+            String programDescription = ProgramDescriptions.forDisplay(program);
+            if (mLockType != LOCK_NONE || programDescription.isEmpty()) {
                 mProgramDescriptionTextView.setVisibility(GONE);
                 mProgramDescriptionText = "";
             } else {
                 mProgramDescriptionTextView.setVisibility(VISIBLE);
-                mProgramDescriptionText = program.getDescription();
+                mProgramDescriptionText = programDescription;
             }
             String description = mProgramDescriptionTextView.getText().toString();
             boolean programDescriptionNeedFadeAnimation =

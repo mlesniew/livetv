@@ -44,6 +44,7 @@ import com.android.tv.common.feature.CommonFeatures;
 import com.android.tv.common.flags.DvrFlags;
 import com.android.tv.common.util.Clock;
 import com.android.tv.data.ChannelDataManager;
+import com.android.tv.data.ProgramDescriptions;
 import com.android.tv.data.api.Channel;
 import com.android.tv.data.api.Program;
 import com.android.tv.dvr.DvrManager;
@@ -456,7 +457,7 @@ public class ProgramItemView extends TextView {
         if (mTableEntry.isBlocked()) {
             description += " " + resources.getString(R.string.program_guide_content_locked);
         } else if (program != null) {
-            String programDescription = program.getDescription();
+            String programDescription = ProgramDescriptions.forDisplay(program);
             if (!TextUtils.isEmpty(programDescription)) {
                 description += " " + programDescription;
             }
