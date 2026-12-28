@@ -21,6 +21,7 @@ import android.content.Context;
 import androidx.leanback.widget.picker.PinPicker;
 import android.util.AttributeSet;
 import android.view.accessibility.AccessibilityManager;
+import com.android.tv.common.util.ScreenReader;
 
 /** 4 digit picker */
 public final class TvPinPicker extends PinPicker {
@@ -37,7 +38,7 @@ public final class TvPinPicker extends PinPicker {
         setActivated(true);
         AccessibilityManager am =
                 (AccessibilityManager) context.getSystemService(ACCESSIBILITY_SERVICE);
-        mIsAccessibilityEnabled = am.isEnabled();
+        mIsAccessibilityEnabled = ScreenReader.isActive(am);
     }
 
     @Override

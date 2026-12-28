@@ -69,6 +69,7 @@ import com.android.tv.util.TvInputManagerHelper;
 import com.android.tv.util.Utils;
 
 import com.android.tv.common.flags.UiFlags;
+import com.android.tv.common.util.ScreenReader;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -490,7 +491,7 @@ public class ProgramGuide
         mAccessibilityManager =
                 (AccessibilityManager) mActivity.getSystemService(Context.ACCESSIBILITY_SERVICE);
         mShowGuidePartial =
-                mAccessibilityManager.isEnabled()
+                ScreenReader.isActive(mAccessibilityManager)
                         || mSharedPreference.getBoolean(KEY_SHOW_GUIDE_PARTIAL, true);
         mAutoHideScheduler = new AutoHideScheduler(activity, this::hide);
     }
@@ -725,9 +726,9 @@ public class ProgramGuide
         return mGrid;
     }
 
-    /** Returns if Accessibility is enabled. */
-    boolean isAccessibilityEnabled() {
-        return mAccessibilityManager.isEnabled();
+    /** Returns if a screen reader is on. */
+    boolean isScreenReaderActive() {
+        return ScreenReader.isActive(mAccessibilityManager);
     }
 
     /** Gets {@link VerticalGridView} for "genre select" side panel. */

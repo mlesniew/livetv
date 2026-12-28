@@ -28,6 +28,7 @@ import android.view.ViewTreeObserver.OnGlobalLayoutListener;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityManager;
 import android.widget.FrameLayout;
+import com.android.tv.common.util.ScreenReader;
 import com.android.tv.menu.Menu.MenuShowReason;
 import java.util.ArrayList;
 import java.util.List;
@@ -197,7 +198,7 @@ public class MenuView extends FrameLayout implements IMenuView {
         AccessibilityManager mAccessibilityManager =
                 getContext().getSystemService(AccessibilityManager.class);
         if (selectedPosition >= 0 && selectedPosition < mMenuRowViews.size()) {
-            if(mAccessibilityManager.isEnabled())
+            if (ScreenReader.isActive(mAccessibilityManager))
                 mMenuRowViews.get(selectedPosition)
                         .sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
             return mMenuRowViews.get(selectedPosition).requestFocus();

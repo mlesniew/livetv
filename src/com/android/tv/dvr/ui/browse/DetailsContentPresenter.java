@@ -34,6 +34,7 @@ import android.view.accessibility.AccessibilityManager;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import com.android.tv.R;
+import com.android.tv.common.util.ScreenReader;
 import com.android.tv.ui.ViewUtils;
 import com.android.tv.util.Utils;
 
@@ -99,12 +100,7 @@ public class DetailsContentPresenter extends Presenter {
                                             mFullTextMode = true;
                                             mReadMoreView.setVisibility(View.GONE);
                                             mDescriptionContainer.setFocusable(
-                                                    ((AccessibilityManager)
-                                                                    view.getContext()
-                                                                            .getSystemService(
-                                                                                    Context
-                                                                                            .ACCESSIBILITY_SERVICE))
-                                                            .isEnabled());
+                                                    isScreenReaderActive(view.getContext()));
                                             mDescriptionContainer.setClickable(false);
                                             mDescriptionContainer.setOnClickListener(null);
                                             int oldMaxLines = mBody.getMaxLines();
@@ -133,6 +129,10 @@ public class DetailsContentPresenter extends Presenter {
                     }
                 };
 
+        private static boolean isScreenReaderActive(Context context) {
+            return ScreenReader.isActive(context.getSystemService(AccessibilityManager.class));
+        }
+
         public ViewHolder(final View view) {
             super(view);
             view.addOnAttachStateChangeListener(
@@ -160,10 +160,7 @@ public class DetailsContentPresenter extends Presenter {
             // set the view's focusable state when we need to show "READ MORE", which would remove
             // the default focusable state for accessibility.
             mDescriptionContainer.setFocusable(
-                    ((AccessibilityManager)
-                                    view.getContext()
-                                            .getSystemService(Context.ACCESSIBILITY_SERVICE))
-                            .isEnabled());
+                    isScreenReaderActive(view.getContext()));
             mReadMoreView = (TextView) view.findViewById(R.id.dvr_details_description_read_more);
 
             FontMetricsInt titleFontMetricsInt = getFontMetricsInt(mTitle);

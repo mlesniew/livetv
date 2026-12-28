@@ -147,7 +147,7 @@ public class ProgramRow extends TimelineGridView {
         long fromMillis = mProgramManager.getFromUtcMillis();
         long toMillis = mProgramManager.getToUtcMillis();
 
-        if (!mProgramGuide.isAccessibilityEnabled()
+        if (!mProgramGuide.isScreenReaderActive()
                 && (isDirectionStart(direction) || direction == View.FOCUS_BACKWARD)) {
             if (focusedEntry.entryStartUtcMillis < fromMillis) {
                 // The current entry starts outside of the view; Align or scroll to the left.
@@ -178,7 +178,7 @@ public class ProgramRow extends TimelineGridView {
         TableEntry targetEntry = ((ProgramItemView) target).getTableEntry();
 
         if (isDirectionStart(direction) || direction == View.FOCUS_BACKWARD) {
-            if (mProgramGuide.isAccessibilityEnabled()) {
+            if (mProgramGuide.isScreenReaderActive()) {
                 scrollByTime(targetEntry.entryStartUtcMillis - fromMillis);
             } else if (targetEntry.entryStartUtcMillis < fromMillis
                     && targetEntry.entryEndUtcMillis < fromMillis + HALF_HOUR_MILLIS) {

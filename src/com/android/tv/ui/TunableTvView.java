@@ -88,6 +88,7 @@ import com.android.tv.util.Utils;
 import com.android.tv.util.images.ImageLoader;
 
 import com.android.tv.common.flags.LegacyFlags;
+import com.android.tv.common.util.ScreenReader;
 
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -1090,7 +1091,7 @@ public class TunableTvView extends FrameLayout implements StreamInfo, TunableTvV
     private String getBlockScreenText() {
         // TODO: add a test for this method
         Resources res = getResources();
-        boolean isA11y = mAccessibilityManager.isEnabled();
+        boolean isA11y = ScreenReader.isActive(mAccessibilityManager);
 
         if (mScreenBlocked && mParentControlEnabled) {
             switch (mBlockScreenType) {
