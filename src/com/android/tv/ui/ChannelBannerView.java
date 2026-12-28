@@ -620,10 +620,26 @@ public class ChannelBannerView extends FrameLayout
         }
     }
 
+    /** Returns {@code true} if there is a current programme to show. */
+    boolean hasProgram() {
+        return hasTitle(mCurrentProgramProvider.get());
+    }
+
+    /** Shows the banner for its full time again, if it is visible. */
+    void restartHideTimer() {
+        if (isShown()) {
+            mAutoHideScheduler.schedule(mShowDurationMillis);
+        }
+    }
+
+    private static boolean hasTitle(Program program) {
+        return Program.isProgramValid(program) && !TextUtils.isEmpty(program.getTitle());
+    }
+
     private void updateProgramInfo(Program program) {
         if (mLockType == LOCK_CHANNEL_INFO) {
             program = mLockedChannelProgram;
-        } else if (program == null || !program.isValid() || TextUtils.isEmpty(program.getTitle())) {
+        } else if (!hasTitle(program)) {
             program = mNoProgram;
         }
 
