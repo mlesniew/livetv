@@ -129,8 +129,11 @@ public class ProgramRow extends TimelineGridView {
                 : direction == View.FOCUS_LEFT;
     }
 
-    // When Accessibility is enabled, this API will keep next node visible
+    // When a screen reader is on, this API will keep next node visible
     void focusSearchAccessibility(View focused, int direction) {
+        if (!mProgramGuide.isScreenReaderActive()) {
+            return;
+        }
         TableEntry focusedEntry = ((ProgramItemView) focused).getTableEntry();
         long toMillis = mProgramManager.getToUtcMillis();
 
