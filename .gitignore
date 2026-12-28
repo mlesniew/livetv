@@ -36,3 +36,6 @@ local.properties
 *.pfx
 key.properties
 keystore.properties
+
+# Private files: logos, scripts, notes
+/local/
