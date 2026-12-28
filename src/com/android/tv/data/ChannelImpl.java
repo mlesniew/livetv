@@ -598,7 +598,7 @@ public final class ChannelImpl implements Channel {
 
     /** Prefetches the images for this channel. */
     public void prefetchImage(Context context, int type, int maxWidth, int maxHeight) {
-        String uriString = getImageUriString(type);
+        String uriString = getImageUriString(context, type);
         if (!TextUtils.isEmpty(uriString)) {
             ImageLoader.prefetchBitmap(context, uriString, maxWidth, maxHeight);
         }
@@ -625,7 +625,7 @@ public final class ChannelImpl implements Channel {
             int maxWidth,
             int maxHeight,
             ImageLoader.ImageLoaderCallback callback) {
-        String uriString = getImageUriString(type);
+        String uriString = getImageUriString(context, type);
         ImageLoader.loadBitmap(context, uriString, maxWidth, maxHeight, callback);
     }
 
@@ -711,10 +711,13 @@ public final class ChannelImpl implements Channel {
         }
     }
 
-    private String getImageUriString(int type) {
+    private String getImageUriString(Context context, int type) {
         switch (type) {
             case LOAD_IMAGE_TYPE_CHANNEL_LOGO:
-                return TvContract.buildChannelLogoUri(mId).toString();
+                String bundledLogoUri = BundledChannelLogos.findUri(context, mDisplayName);
+                return bundledLogoUri != null
+                        ? bundledLogoUri
+                        : TvContract.buildChannelLogoUri(mId).toString();
             case LOAD_IMAGE_TYPE_APP_LINK_ICON:
                 return mAppLinkIconUri;
             case LOAD_IMAGE_TYPE_APP_LINK_POSTER_ART:

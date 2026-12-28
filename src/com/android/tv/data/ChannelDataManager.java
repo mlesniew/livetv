@@ -666,12 +666,19 @@ public class ChannelDataManager {
                             mBrowsableSharedPreferences.getBoolean(browsableKey, channel.isBrowsable()));
                     deletedBrowsableMap.remove(browsableKey);
                 }
+                boolean hasBundledLogo =
+                        BundledChannelLogos.findUri(mContext, channel.getDisplayName()) != null;
+                if (hasBundledLogo) {
+                    channel.setChannelLogoExist(true);
+                }
                 long channelId = channel.getId();
                 boolean newlyAdded = !removedChannelIds.remove(channelId);
                 ChannelWrapper channelWrapper;
                 if (newlyAdded) {
-                    new CheckChannelLogoExistTask(channel)
-                            .executeOnExecutor(AsyncTask.SERIAL_EXECUTOR);
+                    if (!hasBundledLogo) {
+                        new CheckChannelLogoExistTask(channel)
+                                .executeOnExecutor(AsyncTask.SERIAL_EXECUTOR);
+                    }
                     channelWrapper = new ChannelWrapper(channel);
                     data.channelWrapperMap.put(channel.getId(), channelWrapper);
                     if (!channelWrapper.mInputRemoved) {
