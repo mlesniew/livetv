@@ -67,12 +67,12 @@
          android:required="false"/>
 
     <!-- Receives input events from the TV app. -->
-    <permission android:name="com.android.tv.permission.RECEIVE_INPUT_EVENT"
+    <permission android:name="${applicationId}.permission.RECEIVE_INPUT_EVENT"
          android:description="@string/permdesc_receiveInputEvent"
          android:label="@string/permlab_receiveInputEvent"
          android:protectionLevel="signatureOrSystem"/>
     <!-- Customizes Live TV with customization packages. -->
-    <permission android:name="com.android.tv.permission.CUSTOMIZE_TV_APP"
+    <permission android:name="${applicationId}.permission.CUSTOMIZE_TV_APP"
          android:description="@string/permdesc_customizeTvApp"
          android:label="@string/permlab_customizeTvApp"
          android:protectionLevel="signatureOrSystem"/>
@@ -86,12 +86,12 @@
          android:theme="@style/Theme.TV">
 
         <provider android:name="com.android.tv.common.CommonPreferenceProvider"
-             android:authorities="com.android.tv.common.preferences"
+             android:authorities="${applicationId}.common.preferences"
              android:exported="false"
              android:process="com.android.tv.common"/>
 
         <provider android:name="com.android.tv.search.LocalSearchProvider"
-             android:authorities="com.android.tv.search"
+             android:authorities="${applicationId}.search"
              android:enabled="true"
              android:exported="true">
             <meta-data android:name="SupportedSwitchActionType"
@@ -292,7 +292,7 @@
              android:launchMode="singleInstance"
              android:theme="@style/Theme.Setup.GuidedStep">
             <intent-filter>
-                <action android:name="com.android.tv.action.LAUNCH_SYSTEM_SETUP"/>
+                <action android:name="${applicationId}.action.LAUNCH_SYSTEM_SETUP"/>
 
                 <category android:name="android.intent.category.DEFAULT"/>
             </intent-filter>
