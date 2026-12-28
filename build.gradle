@@ -69,6 +69,10 @@ android {
         versionName "0.1"
     }
 
+    testOptions {
+        unitTests.returnDefaultValues = true
+    }
+
     splits {
         abi {
             enable true
@@ -83,6 +87,9 @@ android {
             res.srcDirs = ['res', 'material_res', 'ratings/res']
             java.srcDirs = ['src', 'partner_support/src']
             manifest.srcFile 'AndroidManifest_common.xml'
+        }
+        test {
+            java.srcDirs = ['tests/gradle/src']
         }
     }
 }
@@ -123,4 +130,7 @@ dependencies {
     implementation      files('libs/exoplayer-ui-2.10.1.aar')
 
     implementation      project(':common')
+
+    testImplementation  'junit:junit:4.13.2'
+    testImplementation  'org.mockito:mockito-core:5.11.0'
 }

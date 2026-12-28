@@ -179,6 +179,7 @@ import com.android.tv.common.flags.BackendKnobsFlags;
 import com.android.tv.common.flags.LegacyFlags;
 import com.android.tv.common.flags.StartupFlags;
 import com.android.tv.common.flags.UiFlags;
+import com.android.tv.common.util.ScreenReader;
 
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -1731,9 +1732,9 @@ public class MainActivity extends Activity
         mHandler.postDelayed(mRestoreMainViewRunnable, TVVIEW_SET_MAIN_TIMEOUT_MS);
     }
 
-    /** Says {@code text} when accessibility is turned on. */
+    /** Says {@code text} when a screen reader is on. */
     private void sendAccessibilityText(String text) {
-        if (mAccessibilityManager.isEnabled()) {
+        if (ScreenReader.isActive(mAccessibilityManager)) {
             AccessibilityEvent event = AccessibilityEvent.obtain();
             event.setClassName(getClass().getName());
             event.setPackageName(getPackageName());

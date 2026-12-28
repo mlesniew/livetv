@@ -279,7 +279,7 @@ public class ChannelBannerView extends FrameLayout
         if (sClosedCaptionMark == null) {
             sClosedCaptionMark = context.getString(R.string.closed_caption);
         }
-        mAutoHideScheduler = new AutoHideScheduler(context, this::hide);
+        mAutoHideScheduler = new AutoHideScheduler(context, this::hide, true);
         mAccessibilityManager = context.getSystemService(AccessibilityManager.class);
     }
 

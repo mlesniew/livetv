@@ -27,6 +27,7 @@ import com.android.tv.R;
 import com.android.tv.TvSingletons;
 import com.android.tv.analytics.Tracker;
 import com.android.tv.common.feature.CommonFeatures;
+import com.android.tv.common.util.ScreenReader;
 import com.android.tv.data.ChannelImpl;
 import com.android.tv.data.api.Channel;
 import com.android.tv.dvr.DvrDataManager;
@@ -49,7 +50,6 @@ public class ChannelsRowAdapter extends ItemListRowView.ItemListAdapter<Channels
     private final ChannelChanger mChannelChanger;
     private final AccessibilityManager mAccessibilityManager;
 
-    private boolean mShowChannelUpDown;
 
     public ChannelsRowAdapter(
             Context context, Recommender recommender, int minCount, int maxCount) {
@@ -68,7 +68,6 @@ public class ChannelsRowAdapter extends ItemListRowView.ItemListAdapter<Channels
         setHasStableIds(true);
         mChannelChanger = (ChannelChanger) (context);
         mAccessibilityManager = context.getSystemService(AccessibilityManager.class);
-        mShowChannelUpDown = mAccessibilityManager.isEnabled();
         mAccessibilityManager.addAccessibilityStateChangeListener(this);
     }
 
@@ -159,10 +158,14 @@ public class ChannelsRowAdapter extends ItemListRowView.ItemListAdapter<Channels
         getMainActivity().hideOverlaysForTune();
     }
 
+    private boolean needToShowChannelUpDown() {
+        return ScreenReader.isActive(mAccessibilityManager);
+    }
+
     private void createItems() {
         List<ChannelsRowItem> items = new ArrayList<>();
         items.add(ChannelsRowItem.GUIDE_ITEM);
-        if (mShowChannelUpDown) {
+        if (needToShowChannelUpDown()) {
             items.add(ChannelsRowItem.UP_ITEM);
             items.add(ChannelsRowItem.DOWN_ITEM);
         }
@@ -189,10 +192,11 @@ public class ChannelsRowAdapter extends ItemListRowView.ItemListAdapter<Channels
         // The current index of the item list to iterate. It starts from 1 because the first item
         // (GUIDE) is always visible and not updated.
         int currentIndex = 1;
-        if (updateItem(mShowChannelUpDown, ChannelsRowItem.UP_ITEM, currentIndex)) {
+        boolean showChannelUpDown = needToShowChannelUpDown();
+        if (updateItem(showChannelUpDown, ChannelsRowItem.UP_ITEM, currentIndex)) {
             ++currentIndex;
         }
-        if (updateItem(mShowChannelUpDown, ChannelsRowItem.DOWN_ITEM, currentIndex)) {
+        if (updateItem(showChannelUpDown, ChannelsRowItem.DOWN_ITEM, currentIndex)) {
             ++currentIndex;
         }
         if (updateItem(needToShowSetupItem(), ChannelsRowItem.SETUP_ITEM, currentIndex)) {
@@ -313,7 +317,6 @@ public class ChannelsRowAdapter extends ItemListRowView.ItemListAdapter<Channels
 
     @Override
     public void onAccessibilityStateChanged(boolean enabled) {
-        mShowChannelUpDown = enabled;
         update();
     }
 

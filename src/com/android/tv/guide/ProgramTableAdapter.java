@@ -69,6 +69,7 @@ import com.android.tv.util.images.ImageLoader.ImageLoaderCallback;
 import com.android.tv.util.images.ImageLoader.LoadTvInputLogoTask;
 
 import com.android.tv.common.flags.UiFlags;
+import com.android.tv.common.util.ScreenReader;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -338,8 +339,7 @@ class ProgramTableAdapter extends RecyclerView.Adapter<ProgramTableAdapter.Progr
                 new AccessibilityManager.AccessibilityStateChangeListener() {
                     @Override
                     public void onAccessibilityStateChanged(boolean enable) {
-                        enable &= !CommonUtils.isRunningInTest();
-                        mChannelHeaderView.setFocusable(enable);
+                        updateChannelHeaderFocusable();
                     }
                 };
 
@@ -389,14 +389,16 @@ class ProgramTableAdapter extends RecyclerView.Adapter<ProgramTableAdapter.Progr
             mChannelLogoView = (ImageView) mContainer.findViewById(R.id.channel_logo);
             mChannelBlockView = (ImageView) mContainer.findViewById(R.id.channel_block);
             mInputLogoView = (ImageView) mContainer.findViewById(R.id.input_logo);
+        }
 
-            boolean accessibilityEnabled =
-                    mAccessibilityManager.isEnabled() && !CommonUtils.isRunningInTest();
-            mChannelHeaderView.setFocusable(accessibilityEnabled);
+        private void updateChannelHeaderFocusable() {
+            mChannelHeaderView.setFocusable(
+                    ScreenReader.isActive(mAccessibilityManager) && !CommonUtils.isRunningInTest());
         }
 
         public void onBind(int position) {
             onBindChannel(mProgramManager.getChannel(position));
+            updateChannelHeaderFocusable();
 
             mProgramRow.swapAdapter(mProgramListAdapters.get(position), true);
             mProgramRow.setProgramGuide(mProgramGuide);

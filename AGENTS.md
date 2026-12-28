@@ -5,7 +5,7 @@ Personal Android TV app, forked from `tornado-bunk/tv_reorder_atv` (AOSP Live TV
 ## Layout
 - `src/`: the app; `common/`: shared library module; `tuner/`: AOSP tuner, not part of the app build.
 - `res/`, `material_res/`: resources. The manifest is `AndroidManifest_common.xml`.
-- `tests/`: AOSP tests, not wired into Gradle.
+- `tests/gradle/`: unit tests run by Gradle. The rest of `tests/` is from AOSP and is not wired in.
 - `docs/superpowers/`: designs and plans.
 
 ## Rules
@@ -18,6 +18,7 @@ Personal Android TV app, forked from `tornado-bunk/tv_reorder_atv` (AOSP Live TV
 
 ## Build and check
 - `gradle :assembleDebug` (JDK 17, SDK 34).
+- `gradle :testDebugUnitTest` runs the unit tests.
 - Check every change on a real box. The tuner picture may be missing from screenshots.
 - `uiautomator` turns accessibility on, which changes the interface: do not use it to time overlays.
 
