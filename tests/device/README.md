@@ -30,7 +30,7 @@ Modalità:
   con stato video e conteggio dei canali dopo ogni operazione. Lo standby può
   interrompere la rete/ADB: in tal caso riconnettere il box e controllare i log. Il risultato
   viene anche salvato nel file privato dell'app `files/device-test-results.txt`
-  (leggibile con `adb -s IP_DEL_BOX:5555 shell run-as com.tvreorder.tv cat files/device-test-results.txt`).
+  (leggibile con `adb -s IP_DEL_BOX:5555 shell run-as io.github.mlesniew.livetv cat files/device-test-results.txt`).
 
 L'esito è `failures=0`, senza campo `error`, con `INSTRUMENTATION_CODE: -1`.
 `isVideoAvailable` è il segnale inviato dal servizio TV: non sostituisce una

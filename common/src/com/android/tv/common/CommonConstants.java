@@ -24,7 +24,7 @@ public final class CommonConstants {
 // AOSP_Comment_Out             !BuildConfig.AOSP
 // AOSP_Comment_Out                     ? "com.google.android.tv"
 // AOSP_Comment_Out                     :
-                    "com.android.tv";
+                    "io.github.mlesniew.livetv";
     /** A constant for the key of the extra data for the app linking intent. */
     public static final String EXTRA_APP_LINK_CHANNEL_URI = "app_link_channel_uri";
 

@@ -98,7 +98,7 @@ public class SmokeRunner extends Instrumentation {
         try {
             Intent intent =
                     new Intent()
-                            .setClassName("com.tvreorder.tv", "com.android.tv.MainActivity")
+                            .setClassName("io.github.mlesniew.livetv", "com.android.tv.MainActivity")
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             activity = startActivitySync(intent);
             waitForIdleSync();
@@ -161,7 +161,7 @@ public class SmokeRunner extends Instrumentation {
                 for (int i = 0; i < 5; i++) {
                     shell("input keyevent KEYCODE_HOME");
                     Thread.sleep(500);
-                    shell("am start -n com.tvreorder.tv/com.android.tv.MainActivity");
+                    shell("am start -n io.github.mlesniew.livetv/com.android.tv.MainActivity");
                     Thread.sleep(1000);
                     check("resume_" + i, waitVideo());
                     snapshot("resume_state_" + i);
@@ -243,7 +243,7 @@ public class SmokeRunner extends Instrumentation {
                 getTargetContext()
                         .getPackageManager()
                         .setComponentEnabledSetting(
-                                new ComponentName("com.tvreorder.tv", "com.android.tv.TvActivity"),
+                                new ComponentName("io.github.mlesniew.livetv", "com.android.tv.TvActivity"),
                                 0,
                                 android.content.pm.PackageManager.DONT_KILL_APP);
                 TvInputManager system =
@@ -329,7 +329,7 @@ public class SmokeRunner extends Instrumentation {
                                 }
                             });
                     check("recovery_" + i, n[0] == expectedCount[0] && n[0] > 0);
-                    shell("am start -n com.tvreorder.tv/com.android.tv.MainActivity");
+                    shell("am start -n io.github.mlesniew.livetv/com.android.tv.MainActivity");
                     Thread.sleep(1000);
                 }
                 main(
