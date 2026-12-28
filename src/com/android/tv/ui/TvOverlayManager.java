@@ -25,6 +25,7 @@ import android.media.tv.TvInputInfo;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Message;
+import android.os.SystemClock;
 import androidx.annotation.IntDef;
 import androidx.annotation.NonNull;
 import androidx.annotation.UiThread;
@@ -213,6 +214,7 @@ public class TvOverlayManager implements AccessibilityStateChangeListener {
     private final SideFragmentManager mSideFragmentManager;
     private final ProgramGuide mProgramGuide;
     private final ChannelBannerView mChannelBannerView;
+    private final LateProgramTracker mLateProgramTracker = new LateProgramTracker();
     private final InputBannerViewBase mInputBannerView;
     private final KeypadChannelSwitchView mKeypadChannelSwitchView;
     private final SelectInputView mSelectInputView;
@@ -868,6 +870,10 @@ public class TvOverlayManager implements AccessibilityStateChangeListener {
                 (reason == UPDATE_CHANNEL_BANNER_REASON_FORCE_SHOW
                         || reason == UPDATE_CHANNEL_BANNER_REASON_TUNE
                         || reason == UPDATE_CHANNEL_BANNER_REASON_TUNE_FAST);
+        if (isLateProgram(reason) && canExecuteCloseAction()) {
+            mChannelBannerView.restartHideTimer();
+            needToShowBanner = true;
+        }
         if (needToShowBanner
                 && !mMainActivity.willShowOverlayUiWhenResume()
                 && getCurrentDialog() == null
@@ -882,6 +888,20 @@ public class TvOverlayManager implements AccessibilityStateChangeListener {
                 showBanner();
             }
         }
+    }
+
+    /** Returns {@code true} if the programme of a recently tuned channel has just arrived. */
+    private boolean isLateProgram(@ChannelBannerUpdateReason int reason) {
+        long channelId = mMainActivity.getCurrentChannelId();
+        long nowMs = SystemClock.elapsedRealtime();
+        if (reason == UPDATE_CHANNEL_BANNER_REASON_TUNE
+                || reason == UPDATE_CHANNEL_BANNER_REASON_TUNE_FAST) {
+            mLateProgramTracker.onTuned(channelId, mChannelBannerView.hasProgram(), nowMs);
+            return false;
+        }
+        return reason == UPDATE_CHANNEL_BANNER_REASON_UPDATE_INFO
+                && mLateProgramTracker.onProgramUpdated(
+                        channelId, mChannelBannerView.hasProgram(), nowMs);
     }
 
     public void updateInputBannerIfNeeded(StreamInfo info) {
