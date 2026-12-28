@@ -85,6 +85,10 @@ android {
     sourceSets {
         main {
             res.srcDirs = ['res', 'material_res', 'ratings/res']
+            // Optional channel logos, kept out of the repository: see README.md.
+            if (file('local/logos').exists()) {
+                res.srcDirs += 'local/logos'
+            }
             java.srcDirs = ['src', 'partner_support/src']
             manifest.srcFile 'AndroidManifest_common.xml'
         }
