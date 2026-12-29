@@ -95,6 +95,7 @@
     <color name="program_guide_table_item_focus_progress_overlay">#49000F8A</color>
     <color name="program_guide_table_item_program_title_text_color">#EEEEEE</color>
     <color name="program_guide_table_item_program_episode_title_text_color">#B3EEEEEE</color>
+    <color name="program_guide_table_item_rating_text_color">#CCF5C518</color>
     <color name="program_guide_table_item_grayed_out_program_episode_title_text_color">#4CEEEEEE</color>
     <color name="program_guide_table_item_grayed_out_program_text_color_not_focused">#4CEEEEEE</color>
     <color name="program_guide_table_item_grayed_out_program_text_color_focused">#80EEEEEE</color>

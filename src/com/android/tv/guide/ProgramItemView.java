@@ -20,11 +20,14 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.content.res.Resources;
+import android.graphics.Canvas;
+import android.graphics.Paint;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.LayerDrawable;
 import android.graphics.drawable.StateListDrawable;
 import android.os.Build;
 import android.os.Handler;
+import android.text.Layout;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.TextUtils;
@@ -45,6 +48,7 @@ import com.android.tv.common.flags.DvrFlags;
 import com.android.tv.common.util.Clock;
 import com.android.tv.data.ChannelDataManager;
 import com.android.tv.data.ProgramDescriptions;
+import com.android.tv.data.ProgramRatings;
 import com.android.tv.data.api.Channel;
 import com.android.tv.data.api.Program;
 import com.android.tv.dvr.DvrManager;
@@ -76,6 +80,8 @@ public class ProgramItemView extends TextView {
     private static int sVisibleThreshold;
     private static int sItemPadding;
     private static int sCompoundDrawablePadding;
+    private static int sRatingHeight;
+    private static final Paint sRatingPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private static TextAppearanceSpan sProgramTitleStyle;
     private static TextAppearanceSpan sGrayedOutProgramTitleStyle;
     private static TextAppearanceSpan sEpisodeTitleStyle;
@@ -89,6 +95,8 @@ public class ProgramItemView extends TextView {
     private TableEntry mTableEntry;
     private int mMaxWidthForRipple;
     private int mTextWidth;
+    private String mRatingText;
+    private int mRatingColor;
 
     // If set this flag disables requests to re-layout the parent view as a result of changing
     // this view, improving performance. This also prevents the parent view to lose child focus
@@ -240,6 +248,11 @@ public class ProgramItemView extends TextView {
                 res.getDimensionPixelOffset(
                         R.dimen.program_guide_table_item_compound_drawable_padding);
 
+        sRatingHeight =
+                res.getDimensionPixelOffset(R.dimen.program_guide_table_item_rating_height);
+        sRatingPaint.setTextSize(
+                res.getDimensionPixelSize(R.dimen.program_guide_table_item_rating_font_size));
+
         ColorStateList programTitleColor =
                 ColorStateList.valueOf(
                         res.getColor(
@@ -325,6 +338,22 @@ public class ProgramItemView extends TextView {
         if (TextUtils.isEmpty(title)) {
             title = getResources().getString(R.string.program_title_for_no_information);
         }
+        boolean showsRating = !mTableEntry.isGap() && !mTableEntry.isBlocked();
+        mRatingText =
+                showsRating
+                        ? RatingText.tile(
+                                ProgramRatings.getInstance(getContext()).get(mTableEntry.program))
+                        : null;
+        mRatingColor =
+                getResources()
+                        .getColor(
+                                mTableEntry.hasGenre(selectedGenreId)
+                                        ? R.color.program_guide_table_item_rating_text_color
+                                        : R.color
+                                            .program_guide_table_item_grayed_out_program_episode_title_text_color,
+                                null);
+        setPaddingRelative(
+                getPaddingStart(), 0, getPaddingEnd(), mRatingText == null ? 0 : sRatingHeight);
         updateText(selectedGenreId, title);
         updateIcons();
         updateContentDescription(title);
@@ -332,6 +361,33 @@ public class ProgramItemView extends TextView {
         mTextWidth = getMeasuredWidth() - getPaddingStart() - getPaddingEnd();
         // Maximum width for us to use a ripple
         mMaxWidthForRipple = GuideUtils.convertMillisToPixel(fromUtcMillis, toUtcMillis);
+    }
+
+    @Override
+    protected void onDraw(Canvas canvas) {
+        super.onDraw(canvas);
+        if (mRatingText == null || !isEntryWideEnough()) {
+            return;
+        }
+        Layout layout = getLayout();
+        if (layout == null) {
+            return;
+        }
+        // The rating is right below the title, in the space that the bottom padding keeps free.
+        int textHeight = layout.getLineBottom(Math.min(layout.getLineCount(), getMaxLines()) - 1);
+        float textBottom = (getHeight() - getPaddingBottom() + textHeight) / 2f;
+        sRatingPaint.setTypeface(getTypeface());
+        sRatingPaint.setColor(mRatingColor);
+        float width = sRatingPaint.measureText(mRatingText);
+        float start = getPaddingStart();
+        if (start + width > getWidth()) {
+            start = (getWidth() - width) / 2;
+        }
+        canvas.drawText(
+                mRatingText,
+                getLayoutDirection() == LAYOUT_DIRECTION_RTL ? getWidth() - start - width : start,
+                textBottom - sRatingPaint.ascent(),
+                sRatingPaint);
     }
 
     private boolean isEntryWideEnough() {
@@ -503,7 +559,11 @@ public class ProgramItemView extends TextView {
         if (startPadding + sItemPadding != getPaddingStart()
                 || endPadding + sItemPadding != getPaddingEnd()) {
             mPreventParentRelayout = true; // The size of this view is kept, no need to tell parent.
-            setPaddingRelative(startPadding + sItemPadding, 0, endPadding + sItemPadding, 0);
+            setPaddingRelative(
+                    startPadding + sItemPadding,
+                    0,
+                    endPadding + sItemPadding,
+                    getPaddingBottom());
             mPreventParentRelayout = false;
         }
     }

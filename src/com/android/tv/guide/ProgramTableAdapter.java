@@ -53,6 +53,7 @@ import com.android.tv.TvSingletons;
 import com.android.tv.common.feature.CommonFeatures;
 import com.android.tv.common.util.CommonUtils;
 import com.android.tv.data.ProgramDescriptions;
+import com.android.tv.data.ProgramRatings;
 import com.android.tv.data.api.Channel;
 import com.android.tv.data.api.Program;
 import com.android.tv.data.api.Program.CriticScore;
@@ -115,6 +116,7 @@ class ProgramTableAdapter extends RecyclerView.Adapter<ProgramTableAdapter.Progr
     private final int mDvrPaddingStartWithTrack;
     private final int mDvrPaddingStartWithOutTrack;
     private final UiFlags mUiFlags;
+    private final Runnable mRatingsListener = this::onRatingsChanged;
 
     private RecyclerView mRecyclerView;
 
@@ -265,12 +267,22 @@ class ProgramTableAdapter extends RecyclerView.Adapter<ProgramTableAdapter.Progr
     public void onAttachedToRecyclerView(RecyclerView recyclerView) {
         mRecyclerView = recyclerView;
         super.onAttachedToRecyclerView(recyclerView);
+        ProgramRatings.getInstance(mContext).addListener(mRatingsListener);
     }
 
     @Override
     public void onDetachedFromRecyclerView(RecyclerView recyclerView) {
         super.onDetachedFromRecyclerView(recyclerView);
+        ProgramRatings.getInstance(mContext).removeListener(mRatingsListener);
         mRecyclerView = null;
+    }
+
+    private void onRatingsChanged() {
+        // The payload keeps the same views, and so the focus.
+        for (ProgramListAdapter adapter : mProgramListAdapters) {
+            adapter.notifyItemRangeChanged(0, adapter.getItemCount(), true);
+        }
+        notifyItemRangeChanged(0, getItemCount(), true);
     }
 
     class ProgramRowViewHolder extends RecyclerView.ViewHolder
@@ -318,6 +330,7 @@ class ProgramTableAdapter extends RecyclerView.Adapter<ProgramTableAdapter.Progr
         private final TextView mTitleView;
         private final TextView mTimeView;
         private final LinearLayout mCriticScoresLayout;
+        private final TextView mImdbRatingView;
         private final TextView mDescriptionView;
         private final TextView mAspectRatioView;
         private final TextView mResolutionView;
@@ -383,6 +396,7 @@ class ProgramTableAdapter extends RecyclerView.Adapter<ProgramTableAdapter.Progr
             mDvrStatusView = (TextView) mDetailView.findViewById(R.id.dvr_status);
             mDvrIndicator = (ViewGroup) mContainer.findViewById(R.id.dvr_indicator);
             mCriticScoresLayout = (LinearLayout) mDetailView.findViewById(R.id.critic_scores);
+            mImdbRatingView = (TextView) mDetailView.findViewById(R.id.imdb_rating);
 
             mChannelHeaderView = mContainer.findViewById(R.id.header_column);
             mChannelNumberView = (TextView) mContainer.findViewById(R.id.channel_number);
@@ -696,9 +710,13 @@ class ProgramTableAdapter extends RecyclerView.Adapter<ProgramTableAdapter.Progr
                 if (blockedRating == null) {
                     mBlockView.setVisibility(View.GONE);
                     updateTextView(mDescriptionView, ProgramDescriptions.forDisplay(program));
+                    updateTextView(
+                            mImdbRatingView,
+                            RatingText.detail(ProgramRatings.getInstance(context).get(program)));
                 } else {
                     mBlockView.setVisibility(View.VISIBLE);
                     updateTextView(mDescriptionView, getBlockedDescription(blockedRating));
+                    mImdbRatingView.setVisibility(View.GONE);
                 }
             } else {
                 mTitleView.setTextColor(mDetailGrayedTextColor);
@@ -710,6 +728,7 @@ class ProgramTableAdapter extends RecyclerView.Adapter<ProgramTableAdapter.Progr
                 mImageView.setVisibility(View.GONE);
                 mBlockView.setVisibility(View.GONE);
                 mTimeView.setVisibility(View.GONE);
+                mImdbRatingView.setVisibility(View.GONE);
                 mDvrIndicator.setVisibility(View.GONE);
                 mDescriptionView.setVisibility(View.GONE);
                 mAspectRatioView.setVisibility(View.GONE);
