@@ -18,9 +18,11 @@ Porażką byłaby ocena innego filmu: lepiej nie pokazać żadnej niż złą.
    - w szczegółach, razem z rokiem: `IMDb 7,2 (2013)`. Rok pozwala zauważyć pomyłkę.
 
 ## Które programy
-Tylko gatunki `MOVIES` i `FAMILY_KIDS`. W innych zdarzają się mylące trafienia, np. „24 godziny” to
-w IMDb serial „24”. Program z numerem odcinka lub sezonu jest serialem, a bez numeru i trwający co
-najmniej 70 minut filmem. Film szuka tylko wśród filmów, serial tylko wśród seriali.
+- Serialem jest program z numerem odcinka lub sezonu, z każdego gatunku oprócz `NEWS`. Obejmuje to
+  serie dokumentalne i rozrywkowe, np. „Farma Clarksona”. Bez wykluczenia `NEWS` program „24 godziny”
+  dostałby ocenę serialu „24”.
+- Filmem jest program z gatunku `MOVIES` bez takiego numeru, trwający co najmniej 70 minut.
+- Film szuka tylko wśród filmów, serial tylko wśród seriali.
 
 Ocena wymaga co najmniej 50 głosów.
 
@@ -41,7 +43,9 @@ Ocena wymaga co najmniej 50 głosów.
 4. Jeśli żaden nie ma dwóch trafień, odpadają seriale, w których numer odcinka z EPG jest ponad trzy
    razy większy niż liczba odcinków w IMDb. Ocena jest, gdy zostanie jeden. Ta reguła jest druga, bo
    IMDb nie ma wszystkich odcinków polskich seriali.
-5. Pokazujemy ocenę całego serialu, nie odcinka.
+5. Poza gatunkami `MOVIES` i `FAMILY_KIDS` reguła trzykrotności obowiązuje także jedynego kandydata.
+   Odrzuca np. „Interwencję” (odcinek 586), którą tytuł łączy z ośmioodcinkowym serialem.
+6. Pokazujemy ocenę całego serialu, nie odcinka.
 
 ## Pomiar
 EPG z dekodera na tydzień, pliki IMDb z 2026-12-29:
@@ -49,7 +53,10 @@ EPG z dekodera na tydzień, pliki IMDb z 2026-12-29:
 | | Z oceną | Bez oceny |
 |---|---|---|
 | Filmy (360 tytułów, bez progu głosów) | ok. 75% | brak kandydata 14%, niepewne 11% |
-| Seriale (3194 emisje) | 59% | brak kandydata 21%, za mało głosów 16%, niepewne 4% |
+| Seriale, `MOVIES` i `FAMILY_KIDS` (3194 emisje) | 59% | brak kandydata 21%, za mało głosów 16%, niepewne 4% |
+
+W pozostałych gatunkach ocenę dostają 23 serie (225 emisji). Większość tych programów nie ma w IMDb
+wpisu pod polską nazwą. Po obu regułach na liście nie widać błędnych trafień.
 
 Filmy z jednym kandydatem: aktorzy zgadzali się w 96 z 97 sprawdzonych. Najpopularniejszy z kilku
 kandydatów był zły w 9 z 55 przypadków.
@@ -62,8 +69,8 @@ kandydatów był zły w 9 z 55 przypadków.
 - Program zablokowany nie pokazuje oceny.
 
 ## Poza zakresem
-Pasek kanału, menu, filtrowanie i sortowanie po ocenie, oceny odcinków, programy dokumentalne i
-rozrywkowe, pobieranie danych przez aplikację. Oceny odświeża przebudowanie aplikacji.
+Pasek kanału, menu, filtrowanie i sortowanie po ocenie, oceny odcinków, filmy dokumentalne
+spoza gatunku `MOVIES`, pobieranie danych przez aplikację. Oceny odświeża przebudowanie aplikacji.
 
 ## Do decyzji wykonawcy
 Format pliku, lista pasm, sposób przechowywania wyników oraz to, czy użyć w szczegółach gotowego
