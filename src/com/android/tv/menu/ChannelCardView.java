@@ -17,8 +17,6 @@
 package com.android.tv.menu;
 
 import android.content.Context;
-import android.graphics.Bitmap;
-import androidx.annotation.Nullable;
 import android.text.TextUtils;
 import android.util.AttributeSet;
 import android.util.Log;
@@ -32,7 +30,6 @@ import com.android.tv.R;
 import com.android.tv.data.api.Channel;
 import com.android.tv.data.api.Program;
 import com.android.tv.parental.ParentalControlSettings;
-import com.android.tv.util.images.ImageLoader;
 
 import java.util.Objects;
 
@@ -44,12 +41,11 @@ public class ChannelCardView extends BaseCardView<ChannelsRowItem> {
     private final int mCardImageWidth;
     private final int mCardImageHeight;
 
-    private ImageView mImageView;
+    private ChannelCardImage mImage;
     private TextView mChannelNumberNameView;
     private ProgressBar mProgressBar;
     private Channel mChannel;
     private Program mProgram;
-    private String mPosterArtUri;
     private final MainActivity mMainActivity;
 
     public ChannelCardView(Context context) {
@@ -70,8 +66,10 @@ public class ChannelCardView extends BaseCardView<ChannelsRowItem> {
     @Override
     protected void onFinishInflate() {
         super.onFinishInflate();
-        mImageView = (ImageView) findViewById(R.id.image);
-        mImageView.setBackgroundResource(R.color.channel_card);
+        ImageView imageView = (ImageView) findViewById(R.id.image);
+        imageView.setBackgroundResource(R.color.channel_card);
+        mImage = new ChannelCardImage(
+                getContext(), imageView, mCardImageWidth, mCardImageHeight);
         mChannelNumberNameView = (TextView) findViewById(R.id.channel_number_and_name);
         mProgressBar = (ProgressBar) findViewById(R.id.progress);
     }
@@ -121,7 +119,7 @@ public class ChannelCardView extends BaseCardView<ChannelsRowItem> {
         }
         if (mProgram == null) {
             mProgressBar.setVisibility(GONE);
-            setPosterArt(null);
+            mImage.update(mChannel, null);
         } else {
             // Update progress.
             mProgressBar.setVisibility(View.VISIBLE);
@@ -137,47 +135,10 @@ public class ChannelCardView extends BaseCardView<ChannelsRowItem> {
                         (int) (100 * (currTime - startTime) / (endTime - startTime)));
             }
             // Update image.
-            if (!parental.isParentalControlsEnabled()
-                    || !parental.isRatingBlocked(mProgram.getContentRatings())) {
-                setPosterArt(mProgram.getPosterArtUri());
-            }
+            boolean blocked =
+                    parental.isParentalControlsEnabled()
+                            && parental.isRatingBlocked(mProgram.getContentRatings());
+            mImage.update(mChannel, blocked ? null : mProgram);
         }
-    }
-
-    private static ImageLoader.ImageLoaderCallback<ChannelCardView> createProgramPosterArtCallback(
-            ChannelCardView cardView, final Program program) {
-        return new ImageLoader.ImageLoaderCallback<ChannelCardView>(cardView) {
-            @Override
-            public void onBitmapLoaded(ChannelCardView cardView, @Nullable Bitmap posterArt) {
-                if (posterArt == null
-                        || cardView.mProgram == null
-                        || program.getChannelId() != cardView.mProgram.getChannelId()
-                        || program.getChannelId() != cardView.mChannel.getId()) {
-                    return;
-                }
-                cardView.updatePosterArt(posterArt);
-            }
-        };
-    }
-
-    private void setPosterArt(String posterArtUri) {
-        if (!TextUtils.equals(mPosterArtUri, posterArtUri)) {
-            mPosterArtUri = posterArtUri;
-            if (posterArtUri == null
-                    || !mProgram.loadPosterArt(
-                            getContext(),
-                            mCardImageWidth,
-                            mCardImageHeight,
-                            createProgramPosterArtCallback(this, mProgram))) {
-                mImageView.setImageResource(R.drawable.ic_recent_thumbnail_default);
-                mImageView.setForeground(null);
-            }
-        }
-    }
-
-    private void updatePosterArt(Bitmap posterArt) {
-        mImageView.setImageBitmap(posterArt);
-        mImageView.setForeground(getContext().getDrawable(R.drawable.card_image_gradient));
     }
 }
-

@@ -17,7 +17,6 @@
 package com.android.tv.menu;
 
 import android.content.Context;
-import android.content.Intent;
 import android.media.tv.TvInputInfo;
 import android.view.View;
 import android.view.accessibility.AccessibilityManager;
@@ -28,7 +27,6 @@ import com.android.tv.TvSingletons;
 import com.android.tv.analytics.Tracker;
 import com.android.tv.common.feature.CommonFeatures;
 import com.android.tv.common.util.ScreenReader;
-import com.android.tv.data.ChannelImpl;
 import com.android.tv.data.api.Channel;
 import com.android.tv.dvr.DvrDataManager;
 import com.android.tv.recommendation.Recommender;
@@ -97,8 +95,6 @@ public class ChannelsRowAdapter extends ItemListRowView.ItemListAdapter<Channels
             viewHolder.itemView.setOnClickListener(this::onChannelDownClicked);
         } else if (viewType == R.layout.menu_card_setup) {
             viewHolder.itemView.setOnClickListener(this::onSetupClicked);
-        } else if (viewType == R.layout.menu_card_app_link) {
-            viewHolder.itemView.setOnClickListener(this::onAppLinkClicked);
         } else if (viewType == R.layout.menu_card_dvr) {
             viewHolder.itemView.setOnClickListener(this::onDvrClicked);
             SimpleCardView view = (SimpleCardView) viewHolder.itemView;
@@ -142,14 +138,6 @@ public class ChannelsRowAdapter extends ItemListRowView.ItemListAdapter<Channels
         getMainActivity().getOverlayManager().showDvrManager();
     }
 
-    private void onAppLinkClicked(View view) {
-        mTracker.sendMenuClicked(R.string.channels_item_app_link);
-        Intent intent = ((AppLinkCardView) view).getIntent();
-        if (intent != null) {
-            getMainActivity().startActivitySafe(intent);
-        }
-    }
-
     private void onChannelClicked(View view) {
         // Always send the label "Channels" because the channel ID or name or number might be
         // sensitive.
@@ -176,11 +164,6 @@ public class ChannelsRowAdapter extends ItemListRowView.ItemListAdapter<Channels
         if (needToShowDvrItem()) {
             items.add(ChannelsRowItem.DVR_ITEM);
         }
-        if (needToShowAppLinkItem()) {
-            ChannelsRowItem.APP_LINK_ITEM.setChannel(
-                    new ChannelImpl.Builder(getMainActivity().getCurrentChannel()).build());
-            items.add(ChannelsRowItem.APP_LINK_ITEM);
-        }
         for (Channel channel : getRecentChannels()) {
             items.add(new ChannelsRowItem(channel, R.layout.menu_card_channel));
         }
@@ -203,16 +186,6 @@ public class ChannelsRowAdapter extends ItemListRowView.ItemListAdapter<Channels
             ++currentIndex;
         }
         if (updateItem(needToShowDvrItem(), ChannelsRowItem.DVR_ITEM, currentIndex)) {
-            ++currentIndex;
-        }
-        if (updateItem(needToShowAppLinkItem(), ChannelsRowItem.APP_LINK_ITEM, currentIndex)) {
-            if (!getMainActivity()
-                    .getCurrentChannel()
-                    .hasSameReadOnlyInfo(ChannelsRowItem.APP_LINK_ITEM.getChannel())) {
-                ChannelsRowItem.APP_LINK_ITEM.setChannel(
-                        new ChannelImpl.Builder(getMainActivity().getCurrentChannel()).build());
-                notifyItemChanged(currentIndex);
-            }
             ++currentIndex;
         }
         int numOldChannels = items.size() - currentIndex;
@@ -262,16 +235,6 @@ public class ChannelsRowAdapter extends ItemListRowView.ItemListAdapter<Channels
             }
         }
         return false;
-    }
-
-    private boolean needToShowAppLinkItem() {
-        TvInputManagerHelper inputManager =
-                TvSingletons.getSingletons(mContext).getTvInputManagerHelper();
-        Channel currentChannel = getMainActivity().getCurrentChannel();
-        return currentChannel != null
-                && currentChannel.getAppLinkType(mContext) != Channel.APP_LINK_TYPE_NONE
-                // Sometimes applicationInfo can be null. b/28932537
-                && inputManager.getTvInputAppInfo(currentChannel.getInputId()) != null;
     }
 
     private List<Channel> getRecentChannels() {

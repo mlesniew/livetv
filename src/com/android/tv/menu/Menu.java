@@ -94,9 +94,8 @@ public class Menu implements AccessibilityStateChangeListener {
         PRELOAD_VIEW_IDS.put(R.layout.menu_card_guide, 1);
         PRELOAD_VIEW_IDS.put(R.layout.menu_card_setup, 1);
         PRELOAD_VIEW_IDS.put(R.layout.menu_card_dvr, 1);
-        PRELOAD_VIEW_IDS.put(R.layout.menu_card_app_link, 1);
         PRELOAD_VIEW_IDS.put(R.layout.menu_card_channel, ChannelsRow.MAX_COUNT_FOR_RECENT_CHANNELS);
-        PRELOAD_VIEW_IDS.put(R.layout.menu_card_action, 7);
+        PRELOAD_VIEW_IDS.put(R.layout.menu_card_action, 8);
     }
 
     private static final String SCREEN_NAME = "Menu";

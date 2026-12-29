@@ -61,6 +61,11 @@ public class MenuAction {
                     R.string.options_item_settings,
                     TvOptionsManager.OPTION_SETTINGS,
                     R.drawable.ic_settings);
+    public static final MenuAction INPUT_APP_ACTION =
+            new MenuAction(
+                    R.string.options_item_input_app,
+                    TvOptionsManager.OPTION_INPUT_APP,
+                    R.drawable.ic_tvoption_channel_sources);
 
     private final String mActionName;
     private final int mActionNameResId;

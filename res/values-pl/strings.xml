@@ -37,6 +37,7 @@
     <string name="options_item_multi_audio" msgid="5118851311937896923">"Wiele kan. audio"</string>
     <string name="options_item_more_channels" msgid="971040969622943300">"Więcej kanałów"</string>
     <string name="options_item_settings" msgid="7623205838542400074">"Ustawienia"</string>
+    <string name="options_item_input_app">"Aplikacja tunera"</string>
     <string name="input_long_label_for_tuner" msgid="3423514011918382209">"TV (antena/kabel)"</string>
     <string name="no_program_information" msgid="1049844207745145132">"Brak informacji o programach"</string>
     <string name="program_title_for_no_information" msgid="384451471906070101">"Brak informacji"</string>
