@@ -1,6 +1,6 @@
 # Oceny IMDb
 
-Status: czeka na zatwierdzenie.
+Status: zatwierdzony 2026-12-29.
 
 ## Cel
 Na liście EPG same tytuły i opisy często nic nie mówią. Dziś trzeba sprawdzać film na telefonie i
