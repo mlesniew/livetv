@@ -213,4 +213,24 @@ public class ImdbMatcherTest {
         mMatcher.add(null, null, 0, null);
         assertTrue(match(JOKER).isEmpty());
     }
+
+    @Test
+    public void find_sameTitleOfAnUnratedProgramme_none() throws IOException {
+        addFilm("Joker", null);
+        Map<String, ImdbRating> ratings = match(JOKER);
+        assertEquals("8,3", ImdbMatcher.find(ratings, "Joker", MOVIES, DURATION).score);
+        assertNull(ImdbMatcher.find(ratings, "Joker", EDUCATION, DURATION));
+        assertNull(ImdbMatcher.find(ratings, "Joker", MOVIES, TimeUnit.MINUTES.toMillis(30)));
+        assertNull(ImdbMatcher.find(ratings, "Batman", MOVIES, DURATION));
+        assertNull(ImdbMatcher.find(ratings, null, MOVIES, DURATION));
+    }
+
+    @Test
+    public void find_series() throws IOException {
+        mMatcher.add("Interwencja - odc. 5", MOVIES, DURATION, null);
+        Map<String, ImdbRating> ratings = match("s\t7.5\t300\t2010\t8\tinterwencja\t");
+        assertEquals(
+                "7,5", ImdbMatcher.find(ratings, "Interwencja - odc. 5", MOVIES, 0).score);
+        assertNull(ImdbMatcher.find(ratings, "Interwencja - odc. 5", new String[] {"NEWS"}, 0));
+    }
 }

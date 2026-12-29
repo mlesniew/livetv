@@ -109,6 +109,24 @@ public final class ImdbMatcher {
         return (isSeries ? "s:" : "f:") + title;
     }
 
+    /** Returns the rating of a programme from the result of {@link #match}, or null. */
+    @Nullable
+    public static ImdbRating find(
+            Map<String, ImdbRating> ratings,
+            @Nullable String title,
+            @Nullable String[] genres,
+            long durationMillis) {
+        ImdbRating rating = ratings.get(key(title, true));
+        if (rating == null) {
+            rating = ratings.get(key(title, false));
+        }
+        // Another programme with the same title may be of a kind that gets no rating. Reading the
+        // title is slow, so do it only for titles that have one.
+        return rating == null || EpgTitle.parse(title, genres, durationMillis) == null
+                ? null
+                : rating;
+    }
+
     /** Reads {@code data} once and returns the ratings by {@link #key}. */
     public Map<String, ImdbRating> match(BufferedReader data) throws IOException {
         Map<String, List<Candidate>> candidates = new HashMap<>();

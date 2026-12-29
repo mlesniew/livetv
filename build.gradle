@@ -89,6 +89,10 @@ android {
             if (file('local/logos').exists()) {
                 res.srcDirs += 'local/logos'
             }
+            // Optional IMDb ratings, kept out of the repository: see README.md.
+            if (file('local/imdb').exists()) {
+                assets.srcDirs += 'local/imdb'
+            }
             java.srcDirs = ['src', 'partner_support/src']
             manifest.srcFile 'AndroidManifest_common.xml'
         }

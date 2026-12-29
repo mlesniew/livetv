@@ -30,6 +30,30 @@ To show logos for channels whose tuner provides none, put PNG files in
 the channel name in lower case with only `a-z` and `0-9` left (`ł` becomes `l`, `+` becomes `plus`,
 `&` becomes `and`). Logos are trademarks: do not commit them or publish an APK that contains them.
 
+### IMDb ratings
+
+The guide shows IMDb ratings of films and series when the APK contains `local/imdb/imdb.tsv`, made
+before building from the [IMDb non-commercial datasets](https://developer.imdb.com/non-commercial-datasets/).
+Without the file the app builds and works as usual. Each line of the file is one title, with these
+fields separated by tabs:
+
+| Field | Value |
+|---|---|
+| kind | `f` for a film, `s` for a series |
+| rating | for example `7.2`, or empty |
+| votes | number of votes |
+| year | first year, or empty |
+| episodes | number of episodes, 0 if unknown |
+| titles | Polish, primary and original title, separated by <code>&#124;</code> |
+| people | cast and crew of a film, or words from character names of a series, separated by <code>&#124;</code> |
+
+Titles and people are normalized: lower case, `ł` to `l`, `&` to `and`, no diacritics, and a single
+space for everything outside `a-z` and `0-9`. Include titles with few votes or no rating too: they
+show that a title is ambiguous.
+
+IMDb data is for personal and non-commercial use only: do not commit the file or publish an APK that
+contains it.
+
 ## License
 
 Apache License 2.0, see [LICENSE](LICENSE). This is not an official Google or AOSP product.
