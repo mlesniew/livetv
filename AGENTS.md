@@ -22,6 +22,8 @@ Personal Android TV app, forked from `tornado-bunk/tv_reorder_atv` (AOSP Live TV
 - Check every change on a real box. The tuner picture may be missing from screenshots.
 - `uiautomator` turns accessibility on, which changes the interface: do not use it to time overlays.
 
-## Pull requests
-- One topic per branch. Open PRs in `mlesniew/livetv`, never in the upstream repository.
-- Only the owner merges.
+## Branches and merging
+- One topic per branch.
+- Pull requests are not needed. When the owner has approved the change, merge the branch locally into
+  `main` with a merge commit (`git merge --no-ff`) and push `main` to `mlesniew/livetv`.
+- Merge and push only when the owner says so. Never push or open PRs in the upstream repository.
