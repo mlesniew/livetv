@@ -20,6 +20,8 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.content.res.Resources;
+import android.graphics.Canvas;
+import android.graphics.Paint;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.LayerDrawable;
 import android.graphics.drawable.StateListDrawable;
@@ -77,6 +79,8 @@ public class ProgramItemView extends TextView {
     private static int sVisibleThreshold;
     private static int sItemPadding;
     private static int sCompoundDrawablePadding;
+    private static int sRatingBottom;
+    private static final Paint sRatingPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private static TextAppearanceSpan sProgramTitleStyle;
     private static TextAppearanceSpan sGrayedOutProgramTitleStyle;
     private static TextAppearanceSpan sEpisodeTitleStyle;
@@ -90,6 +94,8 @@ public class ProgramItemView extends TextView {
     private TableEntry mTableEntry;
     private int mMaxWidthForRipple;
     private int mTextWidth;
+    private String mRatingText;
+    private int mRatingColor;
 
     // If set this flag disables requests to re-layout the parent view as a result of changing
     // this view, improving performance. This also prevents the parent view to lose child focus
@@ -241,6 +247,11 @@ public class ProgramItemView extends TextView {
                 res.getDimensionPixelOffset(
                         R.dimen.program_guide_table_item_compound_drawable_padding);
 
+        sRatingBottom =
+                res.getDimensionPixelOffset(R.dimen.program_guide_table_item_rating_bottom);
+        sRatingPaint.setTextSize(
+                res.getDimensionPixelSize(R.dimen.program_guide_table_item_rating_font_size));
+
         ColorStateList programTitleColor =
                 ColorStateList.valueOf(
                         res.getColor(
@@ -327,19 +338,47 @@ public class ProgramItemView extends TextView {
             title = getResources().getString(R.string.program_title_for_no_information);
         }
         boolean showsRating = !mTableEntry.isGap() && !mTableEntry.isBlocked();
-        updateText(
-                selectedGenreId,
+        mRatingText =
                 showsRating
-                        ? RatingText.tileTitle(
-                                title,
+                        ? RatingText.tile(
                                 ProgramRatings.getInstance(getContext()).get(mTableEntry.program))
-                        : title);
+                        : null;
+        mRatingColor =
+                getResources()
+                        .getColor(
+                                mTableEntry.hasGenre(selectedGenreId)
+                                        ? R.color.program_guide_table_item_rating_text_color
+                                        : R.color
+                                            .program_guide_table_item_grayed_out_program_episode_title_text_color,
+                                null);
+        updateText(selectedGenreId, title);
         updateIcons();
         updateContentDescription(title);
         measure(MeasureSpec.UNSPECIFIED, MeasureSpec.UNSPECIFIED);
         mTextWidth = getMeasuredWidth() - getPaddingStart() - getPaddingEnd();
         // Maximum width for us to use a ripple
         mMaxWidthForRipple = GuideUtils.convertMillisToPixel(fromUtcMillis, toUtcMillis);
+    }
+
+    @Override
+    protected void onDraw(Canvas canvas) {
+        super.onDraw(canvas);
+        if (mRatingText == null || !isEntryWideEnough()) {
+            return;
+        }
+        // The rating is below the title, in the space that even two lines of text leave free.
+        sRatingPaint.setTypeface(getTypeface());
+        sRatingPaint.setColor(mRatingColor);
+        float width = sRatingPaint.measureText(mRatingText);
+        float start = getPaddingStart();
+        if (start + width > getWidth()) {
+            start = (getWidth() - width) / 2;
+        }
+        canvas.drawText(
+                mRatingText,
+                getLayoutDirection() == LAYOUT_DIRECTION_RTL ? getWidth() - start - width : start,
+                getHeight() - sRatingBottom,
+                sRatingPaint);
     }
 
     private boolean isEntryWideEnough() {

@@ -17,13 +17,13 @@ public class ImdbMatcherTest {
     private static final String[] MOVIES = {"MOVIES"};
     private static final String[] EDUCATION = {"EDUCATION"};
 
-    private static final String JOKER = "f\t8.3\t1500000\t2019\t0\tjoker\tjoaquin phoenix";
+    private static final String JOKER = "f\t8.3\t1500000\t2019\t0\tjoker\tjoaquin phoenix\t";
     private static final String WILD_CARD =
-            "f\t5.6\t60000\t2015\t0\tjoker|wild card\tjason statham|sofia vergara";
+            "f\t5.6\t60000\t2015\t0\tjoker|wild card\tjason statham|sofia vergara\t";
     private static final String CASUALTY =
-            "s\t6.3\t2500\t1986\t1422\tna sygnale|casualty\tcharlie|fairhead";
+            "s\t6.3\t2500\t1986\t1422\tna sygnale|casualty\t\tcharlie|fairhead";
     private static final String NA_SYGNALE =
-            "s\t5.1\t120\t2014\t542\tna sygnale\tbanach|artur|gora";
+            "s\t5.1\t120\t2014\t542\tna sygnale\t\tbanach|artur|gora";
 
     private final ImdbMatcher mMatcher = new ImdbMatcher();
 
@@ -57,7 +57,7 @@ public class ImdbMatcherTest {
         assertRating(
                 "7,2",
                 "2013",
-                match("f\t7.2\t120000\t2013\t0\tkamerdyner|the butler\tforest whitaker"),
+                match("f\t7.2\t120000\t2013\t0\tkamerdyner|the butler\tforest whitaker\t"),
                 film("Kamerdyner"));
     }
 
@@ -83,13 +83,126 @@ public class ImdbMatcherTest {
     @Test
     public void film_onlyCandidateWithoutTheActor_none() throws IOException {
         addFilm("Joker", "(Tom Hanks)");
-        assertTrue(match(JOKER, "f\t8.8\t2000000\t1994\t0\tforrest gump\ttom hanks").isEmpty());
+        assertTrue(match(JOKER, "f\t8.8\t2000000\t1994\t0\tforrest gump\ttom hanks\t").isEmpty());
     }
 
     @Test
     public void film_unknownPersonIsIgnored() throws IOException {
         addFilm("Joker", "(Jan Nieznany)");
         assertRating("8,3", "2019", match(JOKER), film("Joker"));
+    }
+
+    @Test
+    public void film_nameInTheTextPicks() throws IOException {
+        addFilm("Joker", "Rola Jasona Stathama.");
+        assertRating("5,6", "2015", match(JOKER, WILD_CARD), film("Joker"));
+    }
+
+    @Test
+    public void film_nameOfPeopleInBoth_none() throws IOException {
+        addFilm("Dwa", "Według powieści Jana Kowala.");
+        assertTrue(
+                match(
+                                "f\t8.0\t900\t1999\t90\tdwa\tjan kowal\t",
+                                "f\t7.0\t800\t2005\t90\tdwa\tjan kowal\t")
+                        .isEmpty());
+    }
+
+    @Test
+    public void film_charactersPick() throws IOException {
+        addFilm("Zemsta", "Cześnik Raptusiewicz i Papkin.");
+        assertRating(
+                "6,5",
+                "2002",
+                match(
+                        "f\t6.4\t67000\t2017\t90\tzemsta|revenge\t\trichard|jen",
+                        "f\t6.5\t1900\t2002\t90\tzemsta\t\tczesnik|raptusiewicz|papkin"),
+                film("Zemsta"));
+    }
+
+    @Test
+    public void film_tooLongForTheProgrammeIsLeftOut() throws IOException {
+        addFilm("Lod", "Opis.");
+        assertRating(
+                "7,0",
+                "2002",
+                match(
+                        "f\t7.0\t900\t2002\t81\tlod\t\t",
+                        "f\t5.0\t60\t1975\t115\tlod\t\t"),
+                film("Lod"));
+    }
+
+    @Test
+    public void film_slightlyLongerOrUnknownLengthStays() throws IOException {
+        addFilm("Lod", "Opis.");
+        assertTrue(
+                match(
+                                "f\t7.0\t900\t2002\t81\tlod\t\t",
+                                "f\t5.0\t800\t1975\t104\tlod\t\t")
+                        .isEmpty());
+        assertTrue(
+                match(
+                                "f\t7.0\t900\t2002\t81\tlod\t\t",
+                                "f\t5.0\t800\t1975\t0\tlod\t\t")
+                        .isEmpty());
+    }
+
+    @Test
+    public void film_sameStory_muchMorePopular() throws IOException {
+        addFilm("Wielki Gatsby", "Jay Gatsby spotyka Daisy.");
+        assertRating(
+                "7,2",
+                "2013",
+                match(
+                        "f\t6.4\t29429\t1974\t90\twielki gatsby\t\tgatsby|daisy",
+                        "f\t7.2\t655057\t2013\t90\twielki gatsby\t\tgatsby|daisy"),
+                film("Wielki Gatsby"));
+    }
+
+    @Test
+    public void film_sameStory_lessThanTenTimesMorePopular_none() throws IOException {
+        addFilm("Wielki Gatsby", "Jay Gatsby spotyka Daisy.");
+        assertTrue(
+                match(
+                                "f\t6.4\t1001\t1974\t90\twielki gatsby\t\tgatsby|daisy",
+                                "f\t7.2\t10000\t2013\t90\twielki gatsby\t\tgatsby|daisy")
+                        .isEmpty());
+    }
+
+    @Test
+    public void film_muchMorePopularButNotInTheDescription_none() throws IOException {
+        addFilm("Szczescie", "Robert wychowuje syna.");
+        assertTrue(
+                match(
+                                "f\t8.0\t67322\t2006\t90\tszczescie\t\tchris",
+                                "f\t5.0\t250\t2019\t90\tszczescie\t\trobert")
+                        .isEmpty());
+        assertTrue(
+                match(
+                                "f\t8.0\t67322\t2006\t90\tszczescie\t\tchris",
+                                "f\t5.0\t250\t2019\t90\tszczescie\t\tmarta")
+                        .isEmpty());
+    }
+
+    @Test
+    public void film_knownActorOfNoCandidate_otherHintsDoNotHelp() throws IOException {
+        addFilm("Dolittle", "John Dolittle (Eddie Murphy)");
+        assertTrue(
+                match(
+                                "f\t5.6\t81454\t2020\t90\tdolittle\t\tdolittle|john",
+                                "f\t6.0\t100\t1967\t150\tdolittle\t\tdolittle",
+                                "f\t7.0\t900\t1988\t90\tksiaze\teddie murphy\t")
+                        .isEmpty());
+    }
+
+    @Test
+    public void film_strandAndNumeral() throws IOException {
+        addFilm("Wieczór z gwiazdami - Rocky 5", null);
+        assertRating(
+                "5,4",
+                "1990",
+                match("f\t5.4\t166773\t1990\t104\trocky v\tsylvester stallone\t"),
+                film("Wieczór z gwiazdami - Rocky 5"));
     }
 
     @Test
@@ -115,7 +228,7 @@ public class ImdbMatcherTest {
         assertRating(
                 "7,0",
                 "2005",
-                match("s\t8.0\t900\t1999\t2\tdom\t", "s\t7.0\t800\t2005\t108\tdom\t"),
+                match("s\t8.0\t900\t1999\t2\tdom\t\t", "s\t7.0\t800\t2005\t108\tdom\t\t"),
                 series("Dom - odc. 101"));
     }
 
@@ -124,15 +237,15 @@ public class ImdbMatcherTest {
         mMatcher.add("Dom - odc. 101", MOVIES, DURATION, "Anna, Robert, Celina i Dawid.");
         assertTrue(
                 match(
-                                "s\t8.0\t900\t1999\t2\tdom\tanna|robert",
-                                "s\t7.0\t800\t2005\t108\tdom\tcelina|dawid")
+                                "s\t8.0\t900\t1999\t2\tdom\t\tanna|robert",
+                                "s\t7.0\t800\t2005\t108\tdom\t\tcelina|dawid")
                         .isEmpty());
     }
 
     @Test
     public void series_strictTooManyEpisodes_none() throws IOException {
         mMatcher.add("Interwencja - odc. 586", EDUCATION, DURATION, null);
-        assertTrue(match("s\t7.5\t300\t2010\t8\tinterwencja\t").isEmpty());
+        assertTrue(match("s\t7.5\t300\t2010\t8\tinterwencja\t\t").isEmpty());
     }
 
     @Test
@@ -141,7 +254,7 @@ public class ImdbMatcherTest {
         assertRating(
                 "7,5",
                 "2010",
-                match("s\t7.5\t300\t2010\t8\tinterwencja\t"),
+                match("s\t7.5\t300\t2010\t8\tinterwencja\t\t"),
                 series("Interwencja - odc. 586"));
     }
 
@@ -153,8 +266,8 @@ public class ImdbMatcherTest {
                 "6,8",
                 "2010",
                 match(
-                        "s\t4.0\t900\t1999\t900\tna dobre i na zle\t",
-                        "s\t6.8\t2000\t2010\t78\tzig i sharko\t"),
+                        "s\t4.0\t900\t1999\t900\tna dobre i na zle\t\t",
+                        "s\t6.8\t2000\t2010\t78\tzig i sharko\t\t"),
                 series(title));
     }
 
@@ -163,21 +276,21 @@ public class ImdbMatcherTest {
         mMatcher.add("Detektywi - odc. 5", MOVIES, DURATION, "Adamski pyta Zawadę.");
         assertTrue(
                 match(
-                                "s\t6.0\t17\t2005\t900\tdetektywi\tadamski|zawada",
-                                "s\t8.1\t9000\t2011\t60\tdetektywi\tsmith|brown")
+                                "s\t6.0\t17\t2005\t900\tdetektywi\t\tadamski|zawada",
+                                "s\t8.1\t9000\t2011\t60\tdetektywi\t\tsmith|brown")
                         .isEmpty());
     }
 
     @Test
     public void votes49_none() throws IOException {
         addFilm("Joker", null);
-        assertTrue(match("f\t8.3\t49\t2019\t0\tjoker\t").isEmpty());
+        assertTrue(match("f\t8.3\t49\t2019\t0\tjoker\t\t").isEmpty());
     }
 
     @Test
     public void votes50_rating() throws IOException {
         addFilm("Joker", null);
-        assertRating("8,3", "", match("f\t8.3\t50\t\t0\tjoker\t"), film("Joker"));
+        assertRating("8,3", "", match("f\t8.3\t50\t\t0\tjoker\t\t"), film("Joker"));
     }
 
     @Test
@@ -185,7 +298,7 @@ public class ImdbMatcherTest {
         addFilm("Joker", null);
         mMatcher.add("Dom - odc. 1", MOVIES, DURATION, null);
         assertTrue(
-                match("s\t8.3\t500\t2019\t5\tjoker\t", "f\t7.0\t500\t2019\t0\tdom\t").isEmpty());
+                match("s\t8.3\t500\t2019\t5\tjoker\t\t", "f\t7.0\t500\t2019\t0\tdom\t\t").isEmpty());
     }
 
     @Test
@@ -195,8 +308,8 @@ public class ImdbMatcherTest {
                 match(
                         "f\t8.0\t100",
                         "",
-                        "f\t8.0\tmany\t2001\t0\tjoker\t",
-                        "f\tbad\t100\t2001\t0\tjoker\t",
+                        "f\t8.0\tmany\t2001\t0\tjoker\t\t",
+                        "f\tbad\t100\t2001\t0\tjoker\t\t",
                         JOKER);
         assertRating("8,3", "2019", ratings, film("Joker"));
     }
@@ -228,7 +341,7 @@ public class ImdbMatcherTest {
     @Test
     public void find_series() throws IOException {
         mMatcher.add("Interwencja - odc. 5", MOVIES, DURATION, null);
-        Map<String, ImdbRating> ratings = match("s\t7.5\t300\t2010\t8\tinterwencja\t");
+        Map<String, ImdbRating> ratings = match("s\t7.5\t300\t2010\t8\tinterwencja\t\t");
         assertEquals(
                 "7,5", ImdbMatcher.find(ratings, "Interwencja - odc. 5", MOVIES, 0).score);
         assertNull(ImdbMatcher.find(ratings, "Interwencja - odc. 5", new String[] {"NEWS"}, 0));

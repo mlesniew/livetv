@@ -11,13 +11,13 @@ public class RatingTextTest {
     private static final ImdbRating RATING = new ImdbRating("7,2", "2013");
 
     @Test
-    public void tileTitle_ratingIsFirst() {
-        assertEquals("★ 7,2 Kamerdyner", RatingText.tileTitle("Kamerdyner", RATING));
+    public void tile_withoutTitleAndYear() {
+        assertEquals("★ 7,2", RatingText.tile(RATING));
     }
 
     @Test
-    public void tileTitle_noRating_titleAlone() {
-        assertEquals("Kamerdyner", RatingText.tileTitle("Kamerdyner", null));
+    public void tile_noRating_null() {
+        assertNull(RatingText.tile(null));
     }
 
     @Test

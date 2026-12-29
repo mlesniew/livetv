@@ -1,6 +1,7 @@
 # Oceny IMDb
 
-Status: zatwierdzony 2026-12-29.
+Status: zatwierdzony 2026-12-29. Wygląd kafelka i dopasowanie filmów zmienione tego samego dnia po
+uwagach użytkownika.
 
 ## Cel
 Na liście EPG same tytuły i opisy często nic nie mówią. Dziś trzeba sprawdzać film na telefonie i
@@ -14,7 +15,8 @@ Porażką byłaby ocena innego filmu: lepiej nie pokazać żadnej niż złą.
    Bez niego aplikacja buduje się i działa jak dotąd.
 2. **Dopasowanie.** Nowe klasy łączą programy z EPG z tym plikiem, w tle, i pamiętają wynik.
 3. **Wygląd.** Ocena jest w dwóch miejscach w EPG:
-   - na kafelku, przed tytułem: `★ 7,2 Kamerdyner`. Wąski kafelek ucina koniec, więc ocena jest pierwsza;
+   - na kafelku, małym tekstem pod tytułem: `★ 7,2`. Tytuł się nie zmienia (ocena w jednej linii z
+     tytułem psuła czytelność);
    - w szczegółach, razem z rokiem: `IMDb 7,2 (2013)`. Rok pozwala zauważyć pomyłkę.
 
 ## Które programy
@@ -27,12 +29,20 @@ Porażką byłaby ocena innego filmu: lepiej nie pokazać żadnej niż złą.
 Ocena wymaga co najmniej 50 głosów.
 
 ## Dopasowanie filmu
-1. Nazwa pasma z początku tytułu („Kino nocne - ”) jest odcinana według krótkiej listy.
+1. Nazwa pasma z początku tytułu („Kino nocne - ”) jest odcinana według krótkiej listy. Nieznane pasmo
+   poznajemy po słowie („hit”, „kino”, „gwiazdy”, „wieczór”), ale najpierw szukamy całego tytułu.
+   „Morderstwa we Francji - Le Mans” to nie pasmo. Cyfra na końcu pasuje też do rzymskiej („Rocky 5”).
 2. Tytuł jest porównywany z polskim, oryginalnym i głównym tytułem z IMDb, bez wielkości liter, znaków
    diakrytycznych i interpunkcji.
 3. Jeden kandydat: jest wybrany, chyba że opis podaje znanych IMDb aktorów i żaden w nim nie gra.
-4. Kilku kandydatów: wygrywa jedyny, w którym gra aktor z opisu. W innym razie nie ma oceny. Liczba
-   głosów nigdy nie rozstrzyga.
+4. Kilku kandydatów: wygrywa jedyny, w którym gra aktor z opisu. Jeśli opis nie podaje w nawiasach
+   znanych aktorów, rozstrzyga pierwsza wskazówka, która wskazuje jeden film:
+   - osoba wymieniona w tekście z imienia i nazwiska, także odmieniona;
+   - postacie z opisu: co najmniej dwa trafienia i dwa razy więcej niż następny;
+   - długość: odpada film dłuższy niż program;
+   - liczba głosów, tylko gdy jest 10 razy większa niż u następnego, a opis wymienia postać z tego filmu
+     i żaden inny nie pasuje lepiej. Tak wygrywa „Wielki Gatsby” z 2013 r. Sama popularność się myli,
+     nawet przy przewadze 21 razy.
 
 ## Dopasowanie serialu
 1. Nazwa to początek tytułu przed numerem sezonu lub odcinka. Jeśli taka nazwa nie istnieje, od końca
@@ -60,6 +70,9 @@ wpisu pod polską nazwą. Po obu regułach na liście nie widać błędnych traf
 
 Filmy z jednym kandydatem: aktorzy zgadzali się w 96 z 97 sprawdzonych. Najpopularniejszy z kilku
 kandydatów był zły w 9 z 55 przypadków.
+
+Po zmianie dopasowania ocenę ma 85% tytułów filmów. Próba: filmy z oceną dopasowano jeszcze raz bez
+aktorów w nawiasach. 293 wyniki były takie same, 11 bez oceny, żadnego błędnego.
 
 ## Ograniczenia
 - Dane IMDb są do użytku osobistego i niekomercyjnego: plik nie trafia do repo, a APK z nim nie jest

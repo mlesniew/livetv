@@ -24,10 +24,10 @@ public class EpgTitleTest {
         assertEquals(title, episode, parsed.episode);
     }
 
-    private static void assertFilm(String title, String name) {
+    private static void assertFilm(String title, String... names) {
         EpgTitle parsed = parse(title, "MOVIES");
         assertFalse(title, parsed.isSeries);
-        assertEquals(title, Arrays.asList(name), parsed.names);
+        assertEquals(title, Arrays.asList(names), parsed.names);
         assertEquals(title, 0, parsed.episode);
         assertFalse(title, parsed.strict);
     }
@@ -76,8 +76,36 @@ public class EpgTitleTest {
     @Test
     public void film_wholeTitle() {
         assertFilm("Kino nocne - Angol", "angol");
-        assertFilm("Rocky 5", "rocky 5");
+        assertFilm("Hit na sobotę - Dopóki piłka w grze", "dopoki pilka w grze");
         assertFilm("Batman - Początek", "batman poczatek");
+    }
+
+    @Test
+    public void film_unknownStrand_wholeTitleIsTriedFirst() {
+        assertFilm(
+                "Gwiazdy w akcji - Tożsamość zdrajcy",
+                "gwiazdy w akcji tozsamosc zdrajcy",
+                "tozsamosc zdrajcy");
+        assertFilm(
+                "Niedziela z... Ewą Kasprzyk - Głód serca",
+                "niedziela z ewa kasprzyk glod serca",
+                "glod serca");
+    }
+
+    @Test
+    public void film_partOfASeriesOfFilmsIsNotTheName() {
+        assertFilm("Morderstwa we Francji - Le Mans", "morderstwa we francji le mans");
+        assertFilm("Teatr Telewizji - Ożenek", "teatr telewizji ozenek");
+        assertFilm("Kinomaniak - Gra", "kinomaniak gra");
+    }
+
+    @Test
+    public void film_arabicAndRomanNumerals() {
+        assertFilm("Rocky 5", "rocky 5", "rocky v");
+        assertFilm("Rocky II", "rocky ii", "rocky 2");
+        assertFilm("Kino nocne - Rocky 5", "rocky 5", "rocky v");
+        assertFilm("Apollo 13", "apollo 13");
+        assertFilm("9", "9");
     }
 
     @Test

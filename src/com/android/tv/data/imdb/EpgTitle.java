@@ -44,6 +44,17 @@ final class EpgTitle {
                             "na wschod od hollywood",
                             "zakochana jedynka"));
 
+    /** Words that show that the first part of a film title is the name of a programme strand. */
+    private static final Pattern STRAND_WORD =
+            Pattern.compile(
+                    "\\b(?:hit|hity|kino|kina|filmowy|filmowa|filmowe|seans|premiera|klasyka"
+                            + "|gwiazda|gwiazdy|gwiazd|gwiazdami|wieczor|piatek|sobota|sobote"
+                            + "|niedziela|niedziele)\\b");
+
+    private static final Pattern LAST_NUMERAL = Pattern.compile("(?<= )(?:[2-9]|[ivx]+)$");
+    private static final List<String> ROMAN =
+            Arrays.asList("", "", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix");
+
     final boolean isSeries;
     /** Normalized names, in the order to try. */
     final List<String> names;
@@ -97,11 +108,40 @@ final class EpgTitle {
                 names.add(candidate);
             }
         }
+        if (!isSeries) {
+            addOtherFilmNames(parts, names);
+        }
         if (names.isEmpty()) {
             return null;
         }
         int episode = hasEpisode ? Integer.parseInt(episodeMatcher.group(1)) : 0;
         boolean strict = isSeries && !isMovieGenre && !genreList.contains("FAMILY_KIDS");
         return new EpgTitle(isSeries, names, episode, strict);
+    }
+
+    /** Adds the name without an unknown strand, and the names with the other kind of numeral. */
+    private static void addOtherFilmNames(List<String> parts, List<String> names) {
+        if (parts.size() > 1
+                && STRAND_WORD.matcher(TitleText.normalize(parts.get(0))).find()) {
+            String rest =
+                    TitleText.normalize(
+                            String.join(SEPARATOR, parts.subList(1, parts.size())));
+            if (!rest.isEmpty()) {
+                names.add(rest);
+            }
+        }
+        for (String name : new ArrayList<>(names)) {
+            Matcher numeral = LAST_NUMERAL.matcher(name);
+            if (!numeral.find()) {
+                continue;
+            }
+            String last = numeral.group();
+            int number = ROMAN.indexOf(last);
+            if (number > 0) {
+                names.add(name.substring(0, numeral.start()) + number);
+            } else if (Character.isDigit(last.charAt(0))) {
+                names.add(name.substring(0, numeral.start()) + ROMAN.get(last.charAt(0) - '0'));
+            }
+        }
     }
 }

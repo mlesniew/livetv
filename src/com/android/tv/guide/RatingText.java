@@ -7,9 +7,10 @@ import com.android.tv.data.imdb.ImdbRating;
 final class RatingText {
     private RatingText() {}
 
-    /** Returns the title for a tile. The rating is first, because a narrow tile cuts the end. */
-    static String tileTitle(String title, @Nullable ImdbRating rating) {
-        return rating == null ? title : "★ " + rating.score + " " + title;
+    /** Returns the rating for a tile, or null when there is none. */
+    @Nullable
+    static String tile(@Nullable ImdbRating rating) {
+        return rating == null ? null : "★ " + rating.score;
     }
 
     /** Returns the rating for the details, or null when there is none. */
