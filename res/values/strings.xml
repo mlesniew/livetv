@@ -116,6 +116,9 @@
     <string name="options_item_developer" translatable="false">Developer options</string>
     <!-- Label of "Settings" item in the TV option row. [CHAR LIMIT=17] -->
     <string name="options_item_settings">Settings</string>
+    <!-- Label of the item in the TV option row that opens the app which provides the current
+         channel. The name of the app is shown below. [CHAR LIMIT=17] -->
+    <string name="options_item_input_app">Tuner app</string>
 
     <!-- Label of a unified input for tuner type inputs. [CHAR LIMIT=30] -->
     <string name="input_long_label_for_tuner">TV (antenna/cable)</string>

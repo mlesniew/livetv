@@ -17,6 +17,7 @@
 package com.android.tv.menu;
 
 import android.content.Context;
+import android.content.Intent;
 import android.media.tv.TvTrackInfo;
 import android.text.TextUtils;
 
@@ -82,6 +83,10 @@ public class TvOptionsRowAdapter extends CustomizableOptionsRowAdapter {
             actionList.add(MenuAction.DEV_ACTION);
         }
         actionList.add(MenuAction.SETTINGS_ACTION);
+        if (isInputAppAvailable()) {
+            actionList.add(MenuAction.INPUT_APP_ACTION);
+            updateInputAppDescription();
+        }
 
         updateClosedCaptionAction();
         updatePipAction();
@@ -104,6 +109,42 @@ public class TvOptionsRowAdapter extends CustomizableOptionsRowAdapter {
         if (updateDisplayModeAction()) {
             notifyItemChanged(getItemPosition(MenuAction.SELECT_DISPLAY_MODE_ACTION));
         }
+        updateInputAppAction();
+    }
+
+    private void updateInputAppAction() {
+        int position = getItemPosition(MenuAction.INPUT_APP_ACTION);
+        if (!isInputAppAvailable()) {
+            if (position >= 0) {
+                getItemList().remove(position);
+                notifyItemRemoved(position);
+            }
+            return;
+        }
+        boolean changed = updateInputAppDescription();
+        if (position < 0) {
+            position = getItemPosition(MenuAction.SETTINGS_ACTION) + 1;
+            getItemList().add(position, MenuAction.INPUT_APP_ACTION);
+            notifyItemInserted(position);
+        } else if (changed) {
+            notifyItemChanged(position);
+        }
+    }
+
+    private boolean isInputAppAvailable() {
+        return InputAppOption.isAvailable(
+                getMainActivity(),
+                getMainActivity().getTvInputManagerHelper(),
+                getMainActivity().getCurrentChannel());
+    }
+
+    private boolean updateInputAppDescription() {
+        return MenuAction.setActionDescription(
+                MenuAction.INPUT_APP_ACTION,
+                InputAppOption.getDescription(
+                        getMainActivity(),
+                        getMainActivity().getTvInputManagerHelper(),
+                        getMainActivity().getCurrentChannel()));
     }
 
     private boolean updateClosedCaptionAction() {
@@ -177,6 +218,14 @@ public class TvOptionsRowAdapter extends CustomizableOptionsRowAdapter {
                 break;
             case TvOptionsManager.OPTION_SETTINGS:
                 getMainActivity().showSettingsFragment();
+                break;
+            case TvOptionsManager.OPTION_INPUT_APP:
+                Intent intent =
+                        InputAppOption.getIntent(
+                                getMainActivity(), getMainActivity().getCurrentChannel());
+                if (intent != null) {
+                    getMainActivity().startActivitySafe(intent);
+                }
                 break;
         }
     }

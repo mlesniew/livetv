@@ -38,7 +38,8 @@ public class TvOptionsManager {
         OPTION_MULTI_AUDIO,
         OPTION_MORE_CHANNELS,
         OPTION_DEVELOPER,
-        OPTION_SETTINGS
+        OPTION_SETTINGS,
+        OPTION_INPUT_APP
     })
     public @interface OptionType {}
 
@@ -49,6 +50,7 @@ public class TvOptionsManager {
     public static final int OPTION_MORE_CHANNELS = 4;
     public static final int OPTION_DEVELOPER = 5;
     public static final int OPTION_SETTINGS = 6;
+    public static final int OPTION_INPUT_APP = 7;
 
     private final Context mContext;
     private final SparseArray<OptionChangedListener> mOptionChangedListeners = new SparseArray<>();
