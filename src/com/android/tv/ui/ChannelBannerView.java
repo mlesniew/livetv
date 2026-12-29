@@ -52,11 +52,13 @@ import com.android.tv.common.feature.CommonFeatures;
 import com.android.tv.common.singletons.HasSingletons;
 import com.android.tv.data.ProgramDescriptions;
 import com.android.tv.data.ProgramImpl;
+import com.android.tv.data.ProgramRatings;
 import com.android.tv.data.StreamInfo;
 import com.android.tv.data.api.Channel;
 import com.android.tv.data.api.Program;
 import com.android.tv.dvr.DvrManager;
 import com.android.tv.dvr.data.ScheduledRecording;
+import com.android.tv.guide.RatingText;
 import com.android.tv.parental.ContentRatingsManager;
 import com.android.tv.ui.TvTransitionManager.TransitionLayout;
 import com.android.tv.ui.hideable.AutoHideScheduler;
@@ -131,6 +133,8 @@ public class ChannelBannerView extends FrameLayout
     private ImageView mChannelSignalStrengthView;
     private TextView mChannelNameTextView;
     private TextView mProgramTimeTextView;
+    private TextView mImdbRatingView;
+    private final Runnable mImdbRatingsListener = () -> updateImdbRating(this.mLastUpdatedProgram);
     private ProgressBar mRemainingTimeView;
     private TextView mRecordingIndicatorView;
     private TextView mClosedCaptionTextView;
@@ -297,6 +301,7 @@ public class ChannelBannerView extends FrameLayout
         mChannelSignalStrengthView = findViewById(R.id.channel_signal_strength);
         mChannelNameTextView = findViewById(R.id.channel_name);
         mProgramTimeTextView = findViewById(R.id.program_time_text);
+        mImdbRatingView = findViewById(R.id.imdb_rating);
         mRemainingTimeView = findViewById(R.id.remaining_time);
         mRecordingIndicatorView = findViewById(R.id.recording_indicator);
         mClosedCaptionTextView = findViewById(R.id.closed_caption);
@@ -323,6 +328,7 @@ public class ChannelBannerView extends FrameLayout
     @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
+        ProgramRatings.getInstance(getContext()).addListener(mImdbRatingsListener);
         mAccessibilityManager.addAccessibilityStateChangeListener(mAutoHideScheduler);
     }
 
@@ -330,6 +336,7 @@ public class ChannelBannerView extends FrameLayout
     protected void onDetachedFromWindow() {
         mAccessibilityManager.removeAccessibilityStateChangeListener(mAutoHideScheduler);
         super.onDetachedFromWindow();
+        ProgramRatings.getInstance(getContext()).removeListener(mImdbRatingsListener);
     }
 
     @Override
@@ -653,6 +660,7 @@ public class ChannelBannerView extends FrameLayout
         updateProgramTimeInfo(program);
         updateRecordingStatus(program);
         updateProgramRatings(program);
+        updateImdbRating(program);
 
         // When the program is changed, but the previous resize animation has not ended yet,
         // cancel the animation.
@@ -784,6 +792,15 @@ public class ChannelBannerView extends FrameLayout
                 mContentRatingsTextViews[ratingsViewIndex++].setVisibility(View.GONE);
             }
         }
+    }
+
+    private void updateImdbRating(@Nullable Program program) {
+        String rating =
+                mLockType == LOCK_NONE
+                        ? RatingText.tile(ProgramRatings.getInstance(getContext()).get(program))
+                        : null;
+        mImdbRatingView.setText(rating);
+        mImdbRatingView.setVisibility(rating == null ? View.GONE : View.VISIBLE);
     }
 
     private void updateProgramTimeInfo(Program program) {
