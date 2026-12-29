@@ -27,6 +27,7 @@ import android.graphics.drawable.LayerDrawable;
 import android.graphics.drawable.StateListDrawable;
 import android.os.Build;
 import android.os.Handler;
+import android.text.Layout;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.TextUtils;
@@ -79,7 +80,7 @@ public class ProgramItemView extends TextView {
     private static int sVisibleThreshold;
     private static int sItemPadding;
     private static int sCompoundDrawablePadding;
-    private static int sRatingBottom;
+    private static int sRatingHeight;
     private static final Paint sRatingPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private static TextAppearanceSpan sProgramTitleStyle;
     private static TextAppearanceSpan sGrayedOutProgramTitleStyle;
@@ -247,8 +248,8 @@ public class ProgramItemView extends TextView {
                 res.getDimensionPixelOffset(
                         R.dimen.program_guide_table_item_compound_drawable_padding);
 
-        sRatingBottom =
-                res.getDimensionPixelOffset(R.dimen.program_guide_table_item_rating_bottom);
+        sRatingHeight =
+                res.getDimensionPixelOffset(R.dimen.program_guide_table_item_rating_height);
         sRatingPaint.setTextSize(
                 res.getDimensionPixelSize(R.dimen.program_guide_table_item_rating_font_size));
 
@@ -351,6 +352,8 @@ public class ProgramItemView extends TextView {
                                         : R.color
                                             .program_guide_table_item_grayed_out_program_episode_title_text_color,
                                 null);
+        setPaddingRelative(
+                getPaddingStart(), 0, getPaddingEnd(), mRatingText == null ? 0 : sRatingHeight);
         updateText(selectedGenreId, title);
         updateIcons();
         updateContentDescription(title);
@@ -366,7 +369,13 @@ public class ProgramItemView extends TextView {
         if (mRatingText == null || !isEntryWideEnough()) {
             return;
         }
-        // The rating is below the title, in the space that even two lines of text leave free.
+        Layout layout = getLayout();
+        if (layout == null) {
+            return;
+        }
+        // The rating is right below the title, in the space that the bottom padding keeps free.
+        int textHeight = layout.getLineBottom(Math.min(layout.getLineCount(), getMaxLines()) - 1);
+        float textBottom = (getHeight() - getPaddingBottom() + textHeight) / 2f;
         sRatingPaint.setTypeface(getTypeface());
         sRatingPaint.setColor(mRatingColor);
         float width = sRatingPaint.measureText(mRatingText);
@@ -377,7 +386,7 @@ public class ProgramItemView extends TextView {
         canvas.drawText(
                 mRatingText,
                 getLayoutDirection() == LAYOUT_DIRECTION_RTL ? getWidth() - start - width : start,
-                getHeight() - sRatingBottom,
+                textBottom - sRatingPaint.ascent(),
                 sRatingPaint);
     }
 
@@ -550,7 +559,11 @@ public class ProgramItemView extends TextView {
         if (startPadding + sItemPadding != getPaddingStart()
                 || endPadding + sItemPadding != getPaddingEnd()) {
             mPreventParentRelayout = true; // The size of this view is kept, no need to tell parent.
-            setPaddingRelative(startPadding + sItemPadding, 0, endPadding + sItemPadding, 0);
+            setPaddingRelative(
+                    startPadding + sItemPadding,
+                    0,
+                    endPadding + sItemPadding,
+                    getPaddingBottom());
             mPreventParentRelayout = false;
         }
     }

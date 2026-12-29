@@ -206,7 +206,7 @@
     <dimen name="program_guide_table_item_program_episode_title_font_size">12sp</dimen>
     <dimen name="program_guide_table_item_visible_threshold">48dp</dimen>
     <dimen name="program_guide_table_item_rating_font_size">11sp</dimen>
-    <dimen name="program_guide_table_item_rating_bottom">5dp</dimen>
+    <dimen name="program_guide_table_item_rating_height">14dp</dimen>
     <dimen name="program_guide_table_detail_height">112dp</dimen>
     <dimen name="program_guide_table_detail_padding">16dp</dimen>
     <dimen name="program_guide_table_detail_padding_end">56dp</dimen>
