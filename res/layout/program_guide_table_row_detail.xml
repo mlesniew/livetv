@@ -131,6 +131,18 @@
                 android:layout_marginStart="@dimen/program_guide_table_detail_critic_scores_margin_start" >
             </LinearLayout>
 
+            <TextView
+                android:id="@+id/imdb_rating"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignBottom="@id/time"
+                android:layout_toEndOf="@id/critic_scores"
+                android:layout_marginStart="@dimen/program_guide_table_detail_critic_scores_margin_start"
+                android:fontFamily="@string/condensed_font"
+                android:textSize="@dimen/program_guide_table_detail_time_text_size"
+                android:textColor="@color/program_guide_table_detail_time_text_color"
+                android:visibility="gone" />
+
             <LinearLayout
                 android:orientation="horizontal"
                 android:layout_width="match_parent"

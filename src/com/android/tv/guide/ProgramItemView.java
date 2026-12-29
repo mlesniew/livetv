@@ -45,6 +45,7 @@ import com.android.tv.common.flags.DvrFlags;
 import com.android.tv.common.util.Clock;
 import com.android.tv.data.ChannelDataManager;
 import com.android.tv.data.ProgramDescriptions;
+import com.android.tv.data.ProgramRatings;
 import com.android.tv.data.api.Channel;
 import com.android.tv.data.api.Program;
 import com.android.tv.dvr.DvrManager;
@@ -325,7 +326,14 @@ public class ProgramItemView extends TextView {
         if (TextUtils.isEmpty(title)) {
             title = getResources().getString(R.string.program_title_for_no_information);
         }
-        updateText(selectedGenreId, title);
+        boolean showsRating = !mTableEntry.isGap() && !mTableEntry.isBlocked();
+        updateText(
+                selectedGenreId,
+                showsRating
+                        ? RatingText.tileTitle(
+                                title,
+                                ProgramRatings.getInstance(getContext()).get(mTableEntry.program))
+                        : title);
         updateIcons();
         updateContentDescription(title);
         measure(MeasureSpec.UNSPECIFIED, MeasureSpec.UNSPECIFIED);
