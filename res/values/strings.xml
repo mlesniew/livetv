@@ -1087,4 +1087,10 @@
     <string name="banner_duration_5s">5 seconds</string>
     <string name="banner_duration_8s">8 seconds</string>
     <string name="banner_duration_off">Never</string>
+
+    <!-- Guide Source Settings -->
+    <string name="settings_guide_source">Guide source</string>
+    <string name="settings_guide_source_description">Where the programmes in the guide come from</string>
+    <string name="guide_source_tuner">Tuner</string>
+    <string name="guide_source_internet">Internet</string>
 </resources>

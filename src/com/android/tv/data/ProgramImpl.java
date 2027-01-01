@@ -96,6 +96,9 @@ public final class ProgramImpl extends BaseProgramImpl implements Parcelable, Pr
         TvContract.Programs.COLUMN_CHANNEL_ID,
         TvContract.Programs.COLUMN_TITLE,
         TvContract.Programs.COLUMN_EPISODE_TITLE,
+        // The descriptions are not kept; EpgText needs them to repair the titles.
+        TvContract.Programs.COLUMN_SHORT_DESCRIPTION,
+        TvContract.Programs.COLUMN_LONG_DESCRIPTION,
         TvContract.Programs.COLUMN_CANONICAL_GENRE,
         TvContract.Programs.COLUMN_START_TIME_UTC_MILLIS,
         TvContract.Programs.COLUMN_END_TIME_UTC_MILLIS,
@@ -131,10 +134,15 @@ public final class ProgramImpl extends BaseProgramImpl implements Parcelable, Pr
         String packageName = cursor.getString(index++);
         builder.setPackageName(packageName);
         builder.setChannelId(cursor.getLong(index++));
-        builder.setTitle(cursor.getString(index++));
-        builder.setEpisodeTitle(cursor.getString(index++));
-        builder.setDescription(cursor.getString(index++));
-        builder.setLongDescription(cursor.getString(index++));
+        String title = cursor.getString(index++);
+        String episodeTitle = cursor.getString(index++);
+        String description = cursor.getString(index++);
+        String longDescription = cursor.getString(index++);
+        EpgText epgText = new EpgText(title, description, longDescription);
+        builder.setTitle(epgText.fix(title));
+        builder.setEpisodeTitle(epgText.fix(episodeTitle));
+        builder.setDescription(epgText.fix(description));
+        builder.setLongDescription(epgText.fix(longDescription));
         builder.setPosterArtUri(cursor.getString(index++));
         builder.setThumbnailUri(cursor.getString(index++));
         builder.setCanonicalGenres(cursor.getString(index++));
@@ -173,8 +181,13 @@ public final class ProgramImpl extends BaseProgramImpl implements Parcelable, Pr
         int index = 0;
         builder.setId(cursor.getLong(index++));
         builder.setChannelId(cursor.getLong(index++));
-        builder.setTitle(cursor.getString(index++));
-        builder.setEpisodeTitle(cursor.getString(index++));
+        String title = cursor.getString(index++);
+        String episodeTitle = cursor.getString(index++);
+        String description = cursor.getString(index++);
+        String longDescription = cursor.getString(index++);
+        EpgText epgText = new EpgText(title, description, longDescription);
+        builder.setTitle(epgText.fix(title));
+        builder.setEpisodeTitle(epgText.fix(episodeTitle));
         builder.setCanonicalGenres(cursor.getString(index++));
         builder.setStartTimeUtcMillis(cursor.getLong(index++));
         builder.setEndTimeUtcMillis(cursor.getLong(index++));

@@ -30,6 +30,14 @@ To show logos for channels whose tuner provides none, put PNG files in
 the channel name in lower case with only `a-z` and `0-9` left (`ł` becomes `l`, `+` becomes `plus`,
 `&` becomes `and`). Logos are trademarks: do not commit them or publish an APK that contains them.
 
+### Programmes from the internet
+
+Some tuners load the guide so slowly that it always has gaps. *Settings > Guide source* switches the
+guide, the channel banner and the IMDb ratings to programmes from [epg.ovh](https://epg.ovh), which
+covers Polish channels. Channels are matched by name; the channel list never leaves the device. The app
+checks the source once a day and keeps the last download for use without a connection. Programmes from
+the two sources are never mixed, and those from the internet cannot be recorded.
+
 ### IMDb ratings
 
 The guide shows IMDb ratings of films and series when the APK contains `local/imdb/imdb.tsv`, made

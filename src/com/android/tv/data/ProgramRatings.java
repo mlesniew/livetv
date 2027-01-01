@@ -16,6 +16,7 @@ import androidx.annotation.WorkerThread;
 import com.android.tv.data.api.Program;
 import com.android.tv.data.imdb.ImdbMatcher;
 import com.android.tv.data.imdb.ImdbRating;
+import com.android.tv.data.internet.InternetEpg;
 import java.io.BufferedReader;
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -43,7 +44,7 @@ public final class ProgramRatings {
 
     @VisibleForTesting static final long NEVER = -1;
 
-    // The guide's own query has no descriptions, so the provider is read here again.
+    // The guide's own programmes have no descriptions, so the provider is read here again.
     private static final String[] PROJECTION = {
         Programs.COLUMN_TITLE,
         Programs.COLUMN_CANONICAL_GENRE,
@@ -176,6 +177,20 @@ public final class ProgramRatings {
 
     @WorkerThread
     private void readProgrammes(ImdbMatcher matcher, Set<String> titles) {
+        InternetEpg internetEpg = InternetEpg.getInstance(mContext);
+        if (internetEpg.isEnabled()) {
+            for (List<Program> programs : internetEpg.getPrograms(0).values()) {
+                for (Program program : programs) {
+                    titles.add(program.getTitle());
+                    matcher.add(
+                            program.getTitle(),
+                            program.getCanonicalGenres(),
+                            program.getDurationMillis(),
+                            join(program.getDescription(), null));
+                }
+            }
+            return;
+        }
         try (Cursor cursor =
                 mContext.getContentResolver()
                         .query(Programs.CONTENT_URI, PROJECTION, null, null, null)) {
@@ -187,13 +202,18 @@ public final class ProgramRatings {
                 if (title == null) {
                     continue;
                 }
+                String description = cursor.getString(4);
+                String longDescription = cursor.getString(5);
+                EpgText epgText = new EpgText(title, description, longDescription);
+                // The same title as in ProgramImpl, because get() looks for it.
+                title = epgText.fix(title);
                 titles.add(title);
                 String genres = cursor.getString(1);
                 matcher.add(
                         title,
                         genres == null ? null : Programs.Genres.decode(genres),
                         cursor.getLong(3) - cursor.getLong(2),
-                        join(cursor.getString(4), cursor.getString(5)));
+                        join(epgText.fix(description), epgText.fix(longDescription)));
             }
         }
     }
