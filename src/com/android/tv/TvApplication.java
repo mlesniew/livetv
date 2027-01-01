@@ -46,6 +46,7 @@ import com.android.tv.data.ChannelDataManager;
 import com.android.tv.data.PreviewDataManager;
 import com.android.tv.data.ProgramDataManager;
 import com.android.tv.data.ProgramRatings;
+import com.android.tv.data.internet.InternetEpg;
 import com.android.tv.data.epg.EpgFetcher;
 import com.android.tv.data.epg.EpgReader;
 import com.android.tv.dvr.DvrDataManager;
@@ -310,6 +311,7 @@ public abstract class TvApplication extends BaseApplication implements TvSinglet
                     if (mProgramDataManager == null) {
                         mProgramDataManager = new ProgramDataManager(TvApplication.this);
                         mProgramDataManager.start();
+                        InternetEpg.getInstance(this).start(mProgramDataManager);
                         ProgramRatings.getInstance(this).refreshOnUpdatesOf(mProgramDataManager);
                     }
                 });

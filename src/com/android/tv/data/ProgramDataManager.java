@@ -40,6 +40,7 @@ import com.android.tv.common.memory.MemoryManageable;
 import com.android.tv.common.util.Clock;
 import com.android.tv.data.api.Channel;
 import com.android.tv.data.api.Program;
+import com.android.tv.data.internet.InternetEpg;
 import com.android.tv.perf.EventNames;
 import com.android.tv.perf.PerformanceMonitor;
 import com.android.tv.perf.TimerEvent;
@@ -119,6 +120,7 @@ public class ProgramDataManager implements MemoryManageable {
     private final PerformanceMonitor mPerformanceMonitor;
     private final ChannelDataManager mChannelDataManager;
     private final TvInputManagerHelper mTvInputManagerHelper;
+    private final InternetEpg mInternetEpg;
     private boolean mStarted;
     // Updated only on the main thread.
     private volatile boolean mCurrentProgramsLoadFinished;
@@ -186,10 +188,14 @@ public class ProgramDataManager implements MemoryManageable {
         mPerformanceMonitor = performanceMonitor;
         mChannelDataManager = channelDataManager;
         mTvInputManagerHelper = tvInputManagerHelper;
+        mInternetEpg = InternetEpg.getInstance(context);
         mProgramObserver =
                 new ContentObserver(mHandler) {
                     @Override
                     public void onChange(boolean selfChange) {
+                        if (mInternetEpg.isEnabled()) {
+                            return;
+                        }
                         if (!mHandler.hasMessages(MSG_UPDATE_CURRENT_PROGRAMS)) {
                             mHandler.sendEmptyMessage(MSG_UPDATE_CURRENT_PROGRAMS);
                         }
@@ -289,6 +295,14 @@ public class ProgramDataManager implements MemoryManageable {
         }
     }
 
+    /** Reloads program data now, even if {@link #reload()} would wait for a scheduled update. */
+    public void reloadFromNewSource() {
+        mHandler.removeMessages(MSG_UPDATE_CURRENT_PROGRAMS);
+        mHandler.removeMessages(MSG_UPDATE_PREFETCH_PROGRAM);
+        mLastPrefetchTaskRunMs = 0;
+        reload();
+    }
+
     /**
      * Prefetch program data if needed.
      *
@@ -296,6 +310,10 @@ public class ProgramDataManager implements MemoryManageable {
      * @param selectedProgramIndex index of selected program.
      */
     public void prefetchChannel(long channelId, int selectedProgramIndex) {
+        if (mInternetEpg.isEnabled()) {
+            // ProgramsPrefetchTask has already loaded everything.
+            return;
+        }
         long startTimeMs =
                 Utils.floorTime(
                         mClock.currentTimeMillis() - PROGRAM_GUIDE_SNAP_TIME_MS,
@@ -555,7 +573,29 @@ public class ProgramDataManager implements MemoryManageable {
         mChannelIdProgramCache.put(channelId, cachedPrograms);
     }
 
+    private void updateCurrentProgramsFromInternet() {
+        if (mProgramsUpdateTask != null) {
+            mProgramsUpdateTask.cancel(true);
+            mProgramsUpdateTask = null;
+        }
+        clearTask(mProgramUpdateTaskMap);
+        mHandler.removeMessages(MSG_UPDATE_ONE_CURRENT_PROGRAM);
+        Set<Long> channelIds = new HashSet<>(mChannelIdCurrentProgramMap.keySet());
+        for (Channel channel : mChannelDataManager.getChannelList()) {
+            channelIds.add(channel.getId());
+        }
+        long time = mClock.currentTimeMillis();
+        for (long channelId : channelIds) {
+            updateCurrentProgram(channelId, mInternetEpg.getProgramAt(channelId, time));
+        }
+        mCurrentProgramsLoadFinished = true;
+    }
+
     private void handleUpdateCurrentPrograms() {
+        if (mInternetEpg.isEnabled()) {
+            updateCurrentProgramsFromInternet();
+            return;
+        }
         if (mProgramsUpdateTask != null) {
             mHandler.sendEmptyMessageDelayed(
                     MSG_UPDATE_CURRENT_PROGRAMS, CURRENT_PROGRAM_UPDATE_WAIT_MS);
@@ -595,6 +635,10 @@ public class ProgramDataManager implements MemoryManageable {
 
         @Override
         protected Map<Long, ArrayList<Program>> doInBackground(Void... params) {
+            if (mInternetEpg.isEnabled()) {
+                mSuccess = true;
+                return mInternetEpg.getPrograms(mStartTimeMs);
+            }
             TimerEvent asyncTimeEvent = mPerformanceMonitor.startTimer();
             Map<Long, ArrayList<Program>> programMap = new HashMap<>();
             if (DEBUG) {
@@ -911,6 +955,13 @@ public class ProgramDataManager implements MemoryManageable {
                 case MSG_UPDATE_ONE_CURRENT_PROGRAM:
                     {
                         long channelId = (Long) msg.obj;
+                        if (mInternetEpg.isEnabled()) {
+                            updateCurrentProgram(
+                                    channelId,
+                                    mInternetEpg.getProgramAt(
+                                            channelId, mClock.currentTimeMillis()));
+                            break;
+                        }
                         UpdateCurrentProgramForChannelTask oldTask =
                                 mProgramUpdateTaskMap.get(channelId);
                         if (oldTask != null) {
