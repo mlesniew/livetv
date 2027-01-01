@@ -119,6 +119,17 @@ public class SettingsFragment extends SideFragment {
                 };
         items.add(bannerSettingsItem);
 
+        items.add(
+                new SubMenuItem(
+                        getString(R.string.settings_guide_source),
+                        getString(R.string.settings_guide_source_description),
+                        getMainActivity().getOverlayManager().getSideFragmentManager()) {
+                    @Override
+                    protected SideFragment getFragment() {
+                        return new GuideSourceFragment();
+                    }
+                });
+
         final MainActivity activity = getMainActivity();
         TvSingletons singletons = TvSingletons.getSingletons(getContext());
         boolean hasNewInput =
