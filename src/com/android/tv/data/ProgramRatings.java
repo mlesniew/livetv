@@ -43,7 +43,7 @@ public final class ProgramRatings {
 
     @VisibleForTesting static final long NEVER = -1;
 
-    // The guide's own query has no descriptions, so the provider is read here again.
+    // The guide's own programmes have no descriptions, so the provider is read here again.
     private static final String[] PROJECTION = {
         Programs.COLUMN_TITLE,
         Programs.COLUMN_CANONICAL_GENRE,
@@ -187,13 +187,18 @@ public final class ProgramRatings {
                 if (title == null) {
                     continue;
                 }
+                String description = cursor.getString(4);
+                String longDescription = cursor.getString(5);
+                EpgText epgText = new EpgText(title, description, longDescription);
+                // The same title as in ProgramImpl, because get() looks for it.
+                title = epgText.fix(title);
                 titles.add(title);
                 String genres = cursor.getString(1);
                 matcher.add(
                         title,
                         genres == null ? null : Programs.Genres.decode(genres),
                         cursor.getLong(3) - cursor.getLong(2),
-                        join(cursor.getString(4), cursor.getString(5)));
+                        join(epgText.fix(description), epgText.fix(longDescription)));
             }
         }
     }
